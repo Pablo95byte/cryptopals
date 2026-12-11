@@ -39,6 +39,10 @@
     <string name="entry_add_widget">Add the widget</string>
     <string name="entry_add_tile">Add the tile</string>
     <string name="entry_later">Not now</string>
+    <string name="edit">Edit</string>
+    <string name="eraser">Eraser</string>
+    <string name="undo">Undo</string>
+    <string name="photo_delete_confirm">Remove this photo from the note?</string>
     <string name="archive_empty_title">Nothing here yet</string>
     <string name="archive_empty_body">Tap Write, or add the widget to your home screen: an idea takes a second.</string>
     <plurals name="note_count">

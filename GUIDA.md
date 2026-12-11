@@ -2,9 +2,8 @@
 
 Questo file dice cosa tocca a te, in ordine. Tutto il resto lo faccio io.
 
-Se leggi solo una cosa: **§0decies**, il piano delle prossime due settimane fino all'App
-Store. Il primo passo è sempre lo stesso: **mettere in rete il sito** (§0quater), perché
-TestFlight esterno e Play Console chiedono l'indirizzo della privacy.
+Se leggi solo una cosa: **§0terdecies**, la 1.1 con la modifica delle note, che è ciò che i
+clienti chiedono.
 
 ---
 
@@ -215,6 +214,39 @@ TestFlight: *Start new build* → workflow **iOS — TestFlight**, oppure un tag
 
 **Il primo giro iOS dura di più** (una ventina di minuti): scarica il compilatore di
 Kotlin/Native. Dal secondo è in cache.
+
+## 0terdecies. La 1.1: modificare le note (D79)
+
+**1. Compilare.** Unisci la PR in `master`. Il push fa partire `ios-check` su Codemagic: se si
+ferma, incollami gli errori come l'ultima volta. Su Android: apri il progetto in Android
+Studio e installa sul telefono (`./gradlew :androidApp:installDebug`).
+
+**2. Provare, sui due telefoni** (dieci minuti):
+
+1. Apri una nota vecchia con dell'inchiostro → tocca la **matita** → il foglio si apre con la
+   nota dentro, e in basso ci sono **gomma** e **annulla** (sul foglio del widget no).
+2. Scrivi due parole → **Fatto** → la nota aperta le mostra.
+3. Riapri → accendi la gomma → tocca una parola: sparisce → **Annulla**: torna.
+4. Correggi il testo digitato; togli una foto (tocca la miniatura).
+5. Cerca una parola che hai **aggiunto a mano**: dopo qualche secondo la ricerca la trova
+   (vuol dire che la scrittura è stata riletta).
+6. Una nota già **smistata** resta senza goccia dopo la modifica.
+7. Su Android, a telefono bloccato, dal riquadro rapido: il foglio è sempre bianco, e nessuna
+   nota vecchia si apre da lì.
+8. Apri una nota scritta sul telefono **in verticale** e modificala col telefono in
+   orizzontale: la nota si vede intera, rimpicciolita.
+
+**3. Mandare.** "iOS — TestFlight" da `master`, poi in App Store Connect una versione nuova,
+**1.1**:
+- **Novità di questa versione**: già scritte in sette lingue in `lancio/STORE.md`. Se la
+  1.0.1 col bigliettino del widget non è mai uscita, aggiungi in testa la riga del widget.
+- **Screenshot**: sostituisci solo il **terzo** (`iphone-3.png` e `ipad-3.png` di ogni
+  lingua): la nota aperta ora ha la matita.
+- Su Android, una build nuova sul canale interno (`android-internal` su Codemagic).
+
+**4. Rispondere a chi l'ha chiesto.** Le recensioni che chiedono la modifica si possono
+rispondere da App Store Connect: "Da Instink 1.1 si modificano: apri la nota e tocca la
+matita." Una risposta così spesso fa alzare il voto, ed è gratis.
 
 ## 0decies. Dalla build su TestFlight all'App Store, in due settimane (D69)
 

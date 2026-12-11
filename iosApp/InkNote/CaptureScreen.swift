@@ -14,6 +14,10 @@ final class CaptureViewController: UIViewController, UITextViewDelegate,
     var onDone: () -> Void = {}
 
     private let requestedAt: Date
+    /// La nota riaperta dall'archivio (D79), o `nil` per un foglio nuovo.
+    private let editing: Note?
+    private var eraserButton: UIButton?
+    private var undoButton: UIButton?
     private var canvas: InkCanvasView?
     private let cover = UIView()
     private let meter = UILabel()
@@ -33,8 +37,9 @@ final class CaptureViewController: UIViewController, UITextViewDelegate,
     private var recordingTimer: Timer?
     private var startingRecording = false
 
-    init(requestedAt: Date) {
+    init(requestedAt: Date, editing: Note? = nil) {
         self.requestedAt = requestedAt
+        self.editing = editing
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -59,14 +64,21 @@ final class CaptureViewController: UIViewController, UITextViewDelegate,
     }
 
     private func installCanvas() {
-        // Il foglio è grande quanto lo schermo, in punti: unità logiche come i dp (D10).
-        let sheet = InkSheet(
-            canvasWidth: Float(view.bounds.width),
-            canvasHeight: Float(view.bounds.height),
-            journalSink: FileJournalSink.shared,
-            clock: IosPlatform.shared.wallClock
-        )
+        // Il foglio è grande quanto lo schermo, in punti: unità logiche come i dp (D10). Una
+        // nota riaperta tiene il foglio su cui è nata (D79).
+        let sheet: InkSheet
+        if let editing {
+            sheet = InkSheet(note: editing, journalSink: FileJournalSink.shared, clock: IosPlatform.shared.wallClock)
+        } else {
+            sheet = InkSheet(
+                canvasWidth: Float(view.bounds.width),
+                canvasHeight: Float(view.bounds.height),
+                journalSink: FileJournalSink.shared,
+                clock: IosPlatform.shared.wallClock
+            )
+        }
         let canvas = InkCanvasView(sheet: sheet)
+        canvas.onInkChanged = { [weak self] in self?.updateEditTools() }
         canvas.frame = view.bounds
         canvas.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(canvas)
@@ -90,7 +102,16 @@ final class CaptureViewController: UIViewController, UITextViewDelegate,
         let keyboard = toolButton("keyboard", label: String(localized: "Type")) { [weak self] in self?.showTextCard() }
         let camera = toolButton("camera", label: String(localized: "Photo")) { [weak self] in self?.takePhoto() }
         let microphone = toolButton("mic", label: String(localized: "Record")) { [weak self] in self?.toggleRecording() }
-        let tools = UIStackView(arrangedSubviews: [keyboard, camera, microphone])
+        var toolViews = [keyboard, camera, microphone]
+        // Gomma e "annulla" solo su una nota riaperta: il foglio nuovo resta nudo (D21, D79).
+        if sheet.isEditing {
+            let eraser = toolButton("eraser", label: String(localized: "Eraser")) { [weak self] in self?.toggleEraser() }
+            let undo = toolButton("arrow.uturn.backward", label: String(localized: "Undo")) { [weak self] in self?.canvas?.undo() }
+            eraserButton = eraser
+            undoButton = undo
+            toolViews += [eraser, undo]
+        }
+        let tools = UIStackView(arrangedSubviews: toolViews)
         tools.spacing = 4
         tools.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tools)
@@ -100,6 +121,7 @@ final class CaptureViewController: UIViewController, UITextViewDelegate,
         view.addSubview(photoStrip)
 
         installTextCard()
+        if sheet.isEditing { showSavedParts(of: sheet) }
 
         let pill = recordingButton()
         view.addSubview(pill)
@@ -139,6 +161,59 @@ final class CaptureViewController: UIViewController, UITextViewDelegate,
             button.heightAnchor.constraint(greaterThanOrEqualToConstant: 48),
         ])
         return button
+    }
+
+    // MARK: Nota riaperta (D79)
+
+    private func toggleEraser() {
+        guard let canvas else { return }
+        canvas.commitIfDrawing()
+        canvas.erasing.toggle()
+        updateEditTools()
+    }
+
+    private func updateEditTools() {
+        guard let canvas else { return }
+        eraserButton?.configuration?.baseForegroundColor = canvas.erasing ? Brand.sheetInk : Brand.sheetMuted
+        eraserButton?.configuration?.background.backgroundColor = canvas.erasing
+            ? Brand.sheetMuted.withAlphaComponent(0.16) : .clear
+        eraserButton?.configuration?.cornerStyle = .capsule
+        eraserButton?.accessibilityTraits = canvas.erasing ? [.button, .selected] : .button
+        undoButton?.isEnabled = canvas.sheet.canUndo
+    }
+
+    /// Ciò che la nota aveva già: il testo nella sua scheda, le foto e le registrazioni in
+    /// basso, ciascuna con un menu per toglierla.
+    private func showSavedParts(of sheet: InkSheet) {
+        if let text = sheet.currentText {
+            textView.text = text
+            textCard.isHidden = false
+        }
+        for photo in sheet.photos {
+            let id = photo.id
+            DispatchQueue.global(qos: .userInitiated).async {
+                let image = PhotoFiles.load(photo.path)
+                DispatchQueue.main.async { [weak self] in
+                    guard let self, let image else { return }
+                    self.addThumbnail(image, removable: { sheet.removePhoto(id: id) })
+                }
+            }
+        }
+        for voice in sheet.voices {
+            let id = voice.id
+            addVoiceChip(durationMs: Int(voice.durationMs), removable: { sheet.removeVoice(id: id) })
+        }
+        updateEditTools()
+    }
+
+    /// Un menu con "Elimina" su un pezzo della nota: lo toglie dalla nota e dal foglio.
+    private func removeMenu(for view: UIView, remove: @escaping () -> Bool) -> UIMenu {
+        UIMenu(children: [
+            UIAction(title: String(localized: "Delete"), image: UIImage(systemName: "trash"), attributes: .destructive) { [weak view] _ in
+                guard remove() else { return }
+                view?.removeFromSuperview()
+            },
+        ])
     }
 
     private func finish() {
@@ -238,7 +313,7 @@ final class CaptureViewController: UIViewController, UITextViewDelegate,
         picker.dismiss(animated: true)
     }
 
-    private func addThumbnail(_ image: UIImage) {
+    private func addThumbnail(_ image: UIImage, removable remove: (() -> Bool)? = nil) {
         let thumb = UIImageView(image: image.scaledToFit(maxSide: 200))
         thumb.contentMode = .scaleAspectFill
         thumb.clipsToBounds = true
@@ -249,6 +324,16 @@ final class CaptureViewController: UIViewController, UITextViewDelegate,
             thumb.widthAnchor.constraint(equalToConstant: 56),
             thumb.heightAnchor.constraint(equalToConstant: 56),
         ])
+        if let remove {
+            thumb.isUserInteractionEnabled = true
+            let button = UIButton(type: .custom)
+            button.frame = CGRect(x: 0, y: 0, width: 56, height: 56)
+            button.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            button.accessibilityLabel = String(localized: "Photo")
+            button.menu = removeMenu(for: thumb, remove: remove)
+            button.showsMenuAsPrimaryAction = true
+            thumb.addSubview(button)
+        }
         photoStrip.addArrangedSubview(thumb)
     }
 
@@ -335,7 +420,7 @@ final class CaptureViewController: UIViewController, UITextViewDelegate,
         addVoiceChip(durationMs: result.durationMs)
     }
 
-    private func addVoiceChip(durationMs: Int) {
+    private func addVoiceChip(durationMs: Int, removable remove: (() -> Bool)? = nil) {
         let seconds = max(1, durationMs / 1000)
         var config = UIButton.Configuration.plain()
         config.image = UIImage(systemName: "waveform", withConfiguration: UIImage.SymbolConfiguration(pointSize: 14, weight: .medium))
@@ -345,8 +430,12 @@ final class CaptureViewController: UIViewController, UITextViewDelegate,
         config.background.backgroundColor = Brand.sheetMuted.withAlphaComponent(0.16)
         config.cornerStyle = .capsule
         let chip = UIButton(configuration: config)
-        chip.isUserInteractionEnabled = false
+        chip.isUserInteractionEnabled = remove != nil
         chip.accessibilityLabel = String(localized: "Voice note")
+        if let remove {
+            chip.menu = removeMenu(for: chip, remove: remove)
+            chip.showsMenuAsPrimaryAction = true
+        }
         photoStrip.addArrangedSubview(chip)
     }
 

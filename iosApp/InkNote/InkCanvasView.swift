@@ -15,6 +15,12 @@ final class InkCanvasView: UIView {
     var onFirstFrame: (() -> Void)?
     var onFirstInk: ((_ touchTimestamp: TimeInterval) -> Void)?
 
+    /// L'inchiostro è cambiato: un tratto chiuso, cancellato o rimesso. Serve a "annulla".
+    var onInkChanged: (() -> Void)?
+
+    /// La gomma (D79): mentre è accesa il dito cancella i tratti che tocca, interi.
+    var erasing = false
+
     /// I tratti chiusi, col loro colore **salvato**: quello da mostrare si decide al disegno,
     /// perché di notte cambia (D52).
     private var committed: [(path: CGPath, argb: Int32, alpha: Float)] = []
@@ -38,7 +44,11 @@ final class InkCanvasView: UIView {
 
     init(sheet: InkSheet) {
         self.sheet = sheet
+        // Il foglio su cui la nota è nata: per un foglio nuovo è questo schermo, per una nota
+        // riaperta quello di allora, che qui si mostra rimpicciolito se serve (D74, D79).
+        canvasSize = CGSize(width: CGFloat(sheet.canvasWidth), height: CGFloat(sheet.canvasHeight))
         super.init(frame: .zero)
+        reloadInk()
         backgroundColor = Brand.sheetPaper
         isMultipleTouchEnabled = true
         contentMode = .redraw
@@ -59,6 +69,11 @@ final class InkCanvasView: UIView {
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         // Un secondo dito mentre si scrive è il palmo: non apre un tratto (D8, InkSheet).
         guard activeTouch == nil, let touch = touches.first else { return }
+        if erasing {
+            activeTouch = touch
+            erase(along: touch, event: event)
+            return
+        }
         let pencil = touch.type == .pencil
         guard sheet.begin(pencil: pencil, timestampMs: Self.millis(touch.timestamp)) else { return }
         activeTouch = touch
@@ -68,23 +83,60 @@ final class InkCanvasView: UIView {
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let touch = activeTouch, touches.contains(touch) else { return }
+        if erasing { erase(along: touch, event: event); return }
         addSamples(of: touch, event: event)
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let touch = activeTouch, touches.contains(touch) else { return }
+        if erasing {
+            erase(along: touch, event: event)
+            activeTouch = nil
+            return
+        }
         addSamples(of: touch, event: event)
         finishStroke()
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let touch = activeTouch, touches.contains(touch) else { return }
+        if erasing { activeTouch = nil; return }
         finishStroke()
     }
 
     /// Chiude il tratto in corso, se c'è: quando l'app va in secondo piano col dito sul vetro.
     func commitIfDrawing() {
-        if activeTouch != nil { finishStroke() }
+        guard activeTouch != nil else { return }
+        if erasing { activeTouch = nil } else { finishStroke() }
+    }
+
+    /// Ridisegna tutto l'inchiostro dal foglio: all'apertura, dopo la gomma, dopo "annulla".
+    func reloadInk() {
+        committed = sheet.committedShapes.map { (path: Self.path(of: $0), argb: $0.color, alpha: $0.alpha) }
+        setNeedsDisplay()
+    }
+
+    /// Disfa l'ultimo gesto (D79).
+    func undo() {
+        guard sheet.undo() else { return }
+        reloadInk()
+        onInkChanged?()
+    }
+
+    private func erase(along touch: UITouch, event: UIEvent?) {
+        var changed = false
+        for sample in event?.coalescedTouches(for: touch) ?? [touch] {
+            let location = sample.preciseLocation(in: self)
+            // Il raggio è in unità del foglio: come un polpastrello, così si centra il tratto
+            // senza dover mirare.
+            if sheet.eraseAt(x: Float(location.x / inkScale), y: Float(location.y / inkScale), radius: 14) {
+                changed = true
+            }
+        }
+        guard changed else { return }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        reloadInk()
+        onInkChanged?()
     }
 
     private func addSamples(of touch: UITouch, event: UIEvent?) {
@@ -109,6 +161,7 @@ final class InkCanvasView: UIView {
         activeTouch = nil
         if sheet.end(), let shape = sheet.committedShapes.last {
             committed.append((Self.path(of: shape), shape.color, shape.alpha))
+            onInkChanged?()
         }
         setNeedsDisplay()
     }

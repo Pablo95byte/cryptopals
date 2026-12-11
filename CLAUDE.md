@@ -2647,6 +2647,80 @@ al mese. Arrivare a 50.000 € l'anno vuol dire circa 70.000 download l'anno col
 Quei download li portano la vetrina di Apple, la ricerca nello store, il passaparola e l'iPad,
 non le funzioni. Per questo i primi mesi si spendono sulla fedeltà e sulla scheda.
 
+### D79 — Le note si modificano riaprendole sul foglio, con la gomma e "annulla"
+**Data:** 2026-12-11 · **Stato:** attiva, **scelta dal committente** (approccio B fra tre) ·
+**da compilare su iOS e provare sui telefoni** · **Precisa D8, D21, D34 e l'invariante 11**
+
+L'app è nello store, e i primi clienti chiedono tutti la stessa cosa: **poter modificare le
+note vecchie**. Tre approcci proposti: (A) riaprire la nota sul foglio e aggiungere; (B) come
+A, più la gomma e "annulla"; (C) correggere il testo letto dalla scrittura. Il committente ha
+scelto **B**. C resta per dopo, solo se lo chiedono: "modificare" vuol dire l'inchiostro, non
+l'indice.
+
+**Come funziona.** Nella nota aperta c'è una matita, "Modifica". Apre il foglio di sempre
+con dentro la nota: si continua a scrivere, si corregge il testo digitato, si tolgono foto e
+registrazioni (su iOS; su Android le registrazioni non ci sono, D65). Sul foglio di una nota
+riaperta, e **solo lì**, compaiono due strumenti in più: la **gomma** e **"annulla"**. Il
+foglio nuovo del widget resta nudo (D21): chi vuole solo scrivere non vede niente in più.
+
+**Il modello non cambia, ed è la prova che reggeva** (D8):
+
+- `CaptureSession.resume(note, …)` apre una sessione con l'id, il foglio e la nascita della
+  nota. Ciò che aggiunge va nel giornale come per un foglio nuovo, e l'assorbimento lo fonde
+  con la copia in archivio: è lo stesso percorso di sempre (D22). La nota arriva da chi
+  chiama: il core della cattura continua a non vedere l'archivio (invariante 14).
+- **La gomma toglie tratti interi**, non pezzi. Tagliare un tratto vorrebbe dire modificarlo
+  (invariante 1). Un tratto cancellato riceve il tombstone, che arriva anche agli altri
+  dispositivi quando ci sarà la sincronizzazione. Col dito su lettere grandi (D42) la gomma
+  a tratto è anche la più comoda: si tocca la parola, sparisce.
+- **"Annulla" disfa l'ultimo gesto della sessione**: un tratto scritto si cancella; una
+  cancellazione si disfa **rimettendo i tratti come tratti nuovi**, con un id nuovo e gli
+  stessi campioni. Un tombstone non si toglie (invariante 15), e non serve toglierlo.
+- **Il testo digitato** di una nota con più pezzi (uno digitato, uno dettato a Siri) si
+  mostra unito; correggendolo, tutti i pezzi ricevono il tombstone e ne entra uno solo.
+
+**Il giornale passa alla versione 4**: un record nuovo porta il tratto intero col suo
+tombstone, così chi recupera il giornale non ha bisogno dell'archivio per sapere di che tratto
+si parla. Tratti, testi e foto restano alla versione 2, le registrazioni alla 3: una build
+precedente legge tutto ciò che capisce e si ferma davanti a una cancellazione senza
+consumarla (D63).
+
+**Trovato scrivendolo: la revisione non saliva.** Il giornale ricostruisce la revisione
+contando i pezzi che vede, non quelli che la nota aveva già: tre tratti aggiunti a una nota di
+cinquanta valevano 4, e il massimo del merge restava 51. La nota cambiava senza che la
+revisione salisse: la scrittura **non veniva riletta** (D62), e un invio vecchio risultava
+ancora valido (D31). Succedeva già, di rado, a una nota scritta a cavallo di due assorbimenti.
+Ora l'assorbimento fa salire la revisione **quando il giornale porta qualcosa di nuovo**, e
+solo allora: riassorbire lo stesso giornale non la cambia. Quattro test di regressione.
+
+**Privacy: si modifica solo da dentro l'app** (invariante 11).
+
+- Su Android il foglio è esportato, compare sopra il blocco ed è cieco. Se accettasse l'id di
+  una nota, qualunque app — o il riquadro rapido a telefono bloccato — potrebbe chiedergli di
+  mostrarla. La modifica è quindi un'Activity a parte, `EditNoteActivity`: **non esportata,
+  niente `showWhenLocked`**, ci si arriva solo dalla nota aperta. Riusa tutto il foglio
+  (ne è una sottoclasse) e la nota le arriva in memoria dalla nota aperta, che l'ha già letta:
+  niente database su quel percorso e niente limite di dimensione di un `Intent`.
+- Su iPhone l'app si apre solo sbloccata, e il foglio continua a chiudersi quando esce dallo
+  schermo (D34).
+
+**Una nota smistata resta smistata** dopo una modifica: `sortedAt` non si tocca, e la goccia
+vermiglia non ricompare come un compito che nessuno ha chiesto (D51, D72).
+
+**Il foglio di una nota riaperta su uno schermo più piccolo** di quello su cui è nata si
+mostra rimpicciolito, e i tocchi si riportano alla stessa scala: su iOS c'era già (D74), su
+Android ora anche.
+
+**Gratis.** Modificare è cattura, e "ciò che hai resta tuo" (D68): Pro resta per le cose
+nuove.
+
+**Screenshot.** La nota aperta ha una matita in più: il terzo screenshot è rigenerato in sette
+lingue (regola di D73). Va caricato con la 1.1.
+
+**Lasciato fuori, di proposito:** la gomma "a pixel"; il doppio tocco dell'Apple Pencil per
+passare alla gomma (si aggiunge se chi usa la matita lo chiede); "annulla" sul foglio nuovo
+(cambierebbe D21: se ne parla coi dati).
+
 ---
 
 ## 5. Struttura del repository
@@ -2734,7 +2808,8 @@ bug locale: invalida il sync, o la compatibilità delle note già salvate.
 11. **Fuori dall'app non si legge nessuna nota.** Né sulla schermata di blocco (D17)
     né nel widget della home (D30): il widget è un foglio bianco. Dalla home si
     aggiunge, non si rilegge. Vale anche per il foglio stesso: quando esce dallo
-    schermo si chiude, e non compare fra le app recenti (D34).
+    schermo si chiude, e non compare fra le app recenti (D34). Una nota si riapre per
+    modificarla solo da dentro l'app: mai dal foglio esportato né sopra il blocco (D79).
 12. **I tetti dell'attrito bloccano il rilascio**, non sono obiettivi: 100 ms a caldo e
     400 a freddo dal gesto al foglio pronto, 50 ms dal dito all'inchiostro. Il tempo
     della mano non entra in nessuno dei due. (D19, D32, D36)
@@ -2812,7 +2887,7 @@ subito, i widget funzionano (D59). Riconoscimento della scrittura, voce e Siri (
 **non sono ancora compilati**: li compila il prossimo `ios-check`. Smistamento e riemersione
 su Android (D64) compilano contro Android 15. Riconoscimento, voce e Siri **compilano**
 (`ios-check` verde dopo D63) e sono su TestFlight. L'app parla **sette lingue** (D69).
-320 test.
+**È nello store** (dicembre 2026). 341 test.
 
 ---
 
@@ -2932,7 +3007,10 @@ su Android (D64) compilano contro Android 15. Riconoscimento, voce e Siri **comp
   renda il livello gratuito inutile e quindi l'app non recensita.
 - **Prezzo effettivo del Pro**, per mercato: D68 (1,99 € al mese, 14,99 € l'anno con 14
   giorni di prova, 34,99 € a vita), da rivedere coi dati quando Pro si accende.
-- **Gesto della gomma** con dito e con pennino, che sono casi diversi.
+- ~~Gesto della gomma~~ — un pulsante sul foglio di una nota riaperta, a tratto intero (D79).
+  Il doppio tocco dell'Apple Pencil si aggiunge se chi usa la matita lo chiede.
+- **La 1.1** (D79): modificare le note. Da compilare su `ios-check`, provare sui due telefoni
+  e mandare con le Novità già scritte e il terzo screenshot nuovo (GUIDA §0terdecies).
 - **Scrivere in corsivo col dito è difficile** (primo telefono vero). Da capire se è
   latenza, spessore, righe troppo fitte o la natura del dito. Se è la dimensione, la
   risposta classica è una fascia di scrittura ingrandita (si scrive grande, la riga si

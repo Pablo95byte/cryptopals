@@ -36,6 +36,10 @@
     <string name="entry_add_widget">ウィジェットを追加</string>
     <string name="entry_add_tile">タイルを追加</string>
     <string name="entry_later">今はしない</string>
+    <string name="edit">編集</string>
+    <string name="eraser">消しゴム</string>
+    <string name="undo">取り消す</string>
+    <string name="photo_delete_confirm">この写真をメモから削除しますか？</string>
     <string name="archive_empty_title">まだ何もありません</string>
     <string name="archive_empty_body">「書く」をタップするか、ホーム画面にウィジェットを追加しましょう。アイデアは1秒で書き留められます。</string>
     <string name="sort_button">整理 %d</string>

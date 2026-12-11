@@ -35,6 +35,7 @@ import app.inknote.core.capture.InkJournal
 import app.inknote.core.capture.StartKind
 import app.inknote.core.model.CanvasSize
 import app.inknote.core.model.Clock
+import app.inknote.core.model.PhotoClip
 import app.inknote.core.model.PhotoClipId
 import java.io.FileOutputStream
 
@@ -59,10 +60,10 @@ import java.io.FileOutputStream
  * in basso, dove arriva il pollice: a sinistra una pillola tenue con tastiera e
  * fotocamera, a destra "Fatto". Nient'altro, e niente in alto: in alto si scrive.
  */
-class CaptureActivity : Activity() {
+open class CaptureActivity : Activity() {
 
     private lateinit var trace: FrictionTrace
-    private lateinit var session: CaptureSession
+    protected lateinit var session: CaptureSession
     private lateinit var journalSink: AndroidInkJournalSink
     private lateinit var inkView: InkCanvasView
     private lateinit var warning: TextView
@@ -88,6 +89,19 @@ class CaptureActivity : Activity() {
      * leggere un font dai file costa millisecondi sul percorso che misuriamo (D19).
      */
     private val controlsFont: Typeface by lazy { Typeface.create("sans-serif-medium", Typeface.NORMAL) }
+
+    private var eraserButton: View? = null
+    private var undoButton: View? = null
+
+    /** `true` sul foglio di una nota riaperta (D79): allora ci sono gomma e "annulla". */
+    protected open val isEditing: Boolean get() = false
+
+    /**
+     * La sessione del foglio. Qui un foglio nuovo, grande quanto lo schermo; la modifica
+     * (`EditNoteActivity`) riapre una nota. `null` chiude il foglio senza mostrarlo.
+     */
+    protected open fun createSession(journal: InkJournal, clock: Clock): CaptureSession? =
+        CaptureSession(canvas = screenCanvasSize(), journal = journal, clock = clock)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Due orologi, ognuno corretto per il suo scopo. Le durate si misurano su un
@@ -123,11 +137,10 @@ class CaptureActivity : Activity() {
 
         journalSink = AndroidInkJournalSink.open(this)
         failuresAtOpen = AndroidInkJournalSink.failures.get()
-        session = CaptureSession(
-            canvas = screenCanvasSize(),
-            journal = InkJournal(journalSink),
-            clock = Clock { System.currentTimeMillis() },
-        )
+        session = createSession(InkJournal(journalSink), Clock { System.currentTimeMillis() }) ?: run {
+            finish()
+            return
+        }
 
         inkView = InkCanvasView(this).apply {
             onFirstFrame = { trace.mark(CaptureMilestone.FIRST_FRAME) }
@@ -148,10 +161,12 @@ class CaptureActivity : Activity() {
             // La scrittura sul giornale avviene su un altro thread: l'eventuale errore
             // si guarda poco dopo, non nell'istante del sollevamento del dito.
             onStrokeCommitted = { postDelayed({ showJournalWarningIfNeeded() }, WARNING_CHECK_DELAY_MS) }
+            onInkChanged = { updateEditTools() }
             attach(session)
         }
 
         setContentView(buildLayout())
+        if (isEditing) showSavedParts()
         trace.mark(CaptureMilestone.SURFACE_READY)
     }
 
@@ -159,7 +174,7 @@ class CaptureActivity : Activity() {
         // Se si esce col dito ancora sul vetro, quel tratto va chiuso e messo al
         // sicuro: il salvataggio non dipende dalla conferma (D5, D20). Lo stesso per il
         // testo a metà.
-        inkView.commitIfDrawing()
+        if (::inkView.isInitialized) inkView.commitIfDrawing()
         commitTextNow()
         // La fotocamera si libera sempre quando il foglio non è in primo piano: la
         // tiene un'app sola alla volta.
@@ -291,6 +306,15 @@ class CaptureActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             addView(Ui.iconButton(this@CaptureActivity, R.drawable.ic_keyboard, getString(R.string.keyboard), muted) { openKeyboard() })
             addView(Ui.iconButton(this@CaptureActivity, R.drawable.ic_camera, getString(R.string.camera), muted) { takePhoto() })
+            // Gomma e "annulla" solo su una nota riaperta: il foglio nuovo resta nudo (D21, D79).
+            if (isEditing) {
+                val eraser = Ui.iconButton(this@CaptureActivity, R.drawable.ic_eraser, getString(R.string.eraser), muted) { toggleEraser() }
+                val undo = Ui.iconButton(this@CaptureActivity, R.drawable.ic_undo, getString(R.string.undo), muted) { inkView.undo() }
+                eraserButton = eraser
+                undoButton = undo
+                addView(eraser)
+                addView(undo)
+            }
         }
 
         // L'uscita (D5, D21). Non salva: è già tutto nel giornale.
@@ -349,6 +373,66 @@ class CaptureActivity : Activity() {
                 Color.parseColor("#2F6B3A")
             },
         )
+    }
+
+    // --- Nota riaperta (D79) ---
+
+    private fun toggleEraser() {
+        inkView.commitIfDrawing()
+        inkView.erasing = !inkView.erasing
+        updateEditTools()
+    }
+
+    private fun updateEditTools() {
+        val eraser = eraserButton as? android.widget.ImageButton ?: return
+        val on = inkView.erasing
+        eraser.setColorFilter(getColor(if (on) R.color.sheet_ink else R.color.sheet_muted))
+        // Accesa, la gomma ha un fondo tenue: si vede che è uno stato, senza ombre (D46).
+        eraser.background = Ui.pressable(
+            this,
+            if (on) Ui.rounded(getColor(R.color.sheet_card), dp(24).toFloat(), getColor(R.color.outline), dp(1).coerceAtLeast(1)) else null,
+            dp(24).toFloat(),
+        )
+        eraser.isSelected = on
+        undoButton?.isEnabled = session.canUndo
+        undoButton?.alpha = if (session.canUndo) 1f else 0.4f
+    }
+
+    /** Ciò che la nota aveva già: il testo nella sua scheda, le foto in basso. */
+    private fun showSavedParts() {
+        session.currentText?.let { text ->
+            textField.setText(text)
+            textCard.visibility = View.VISIBLE
+        }
+        for (photo in session.visiblePhotoClips) addSavedThumbnail(photo)
+        updateEditTools()
+    }
+
+    /** Una foto della nota: toccandola si può togliere. */
+    private fun addSavedThumbnail(photo: PhotoClip) {
+        val size = dp(64)
+        val radius = dp(Ui.RADIUS_THUMB.toInt()).toFloat()
+        val thumbnail = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = Ui.rounded(getColor(R.color.card), radius)
+            Ui.clipRounded(this, radius)
+            contentDescription = getString(R.string.camera)
+        }
+        thumbnail.setOnClickListener {
+            android.app.AlertDialog.Builder(this)
+                .setMessage(R.string.photo_delete_confirm)
+                .setPositiveButton(R.string.delete) { _, _ ->
+                    if (session.removePhoto(photo.id)) photoStrip.removeView(thumbnail)
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
+        photoStrip.addView(thumbnail, LinearLayout.LayoutParams(size, size).apply { rightMargin = dp(8) })
+        val app = applicationContext
+        Thread({
+            val bitmap = NoteFiles.resolve(app, photo.path)?.let { NoteRenderer.decodeThumbnail(it, size) }
+            runOnUiThread { if (bitmap != null) thumbnail.setImageBitmap(bitmap) }
+        }, "inknote-foto").start()
     }
 
     // --- Testo (D38) ---

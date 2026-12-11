@@ -73,11 +73,12 @@ It's not a notebook with folders and pages. It's the pen for the notes system yo
 Questions or ideas: hello@instink.app — a real person reads every message.
 ```
 
-**Novità di questa versione** — 194/4000
+**Novità di questa versione** — 230/4000
 
 ```
-• Instink now shows you how to put the sheet on your Home Screen: one tap on the widget and you're writing.
-• Handwritten notes you send now carry a small Instink mark.
+• Edit your notes: open a note, tap the pencil and keep writing.
+• Eraser and Undo: remove a word with a touch, or take back the last stroke.
+• Fix typed text, and remove photos or recordings from a note.
 • Fixes and improvements.
 ```
 
@@ -206,11 +207,12 @@ Non è un quaderno con cartelle e pagine. È la penna del sistema di note che us
 Domande o idee: hello@instink.app — ogni messaggio lo legge una persona.
 ```
 
-**Novità di questa versione** — 199/4000
+**Novità di questa versione** — 257/4000
 
 ```
-• Instink ora ti mostra come mettere il foglio sulla Home: un tocco sul widget e stai già scrivendo.
-• Le note scritte a mano che mandi portano un piccolo segno Instink.
+• Modifica le tue note: apri una nota, tocca la matita e continua a scrivere.
+• Gomma e Annulla: togli una parola con un tocco, o riprendi l'ultimo tratto.
+• Correggi il testo digitato, e togli foto o registrazioni da una nota.
 • Correzioni e miglioramenti.
 ```
 
@@ -339,11 +341,12 @@ No es un cuaderno con carpetas y páginas. Es el bolígrafo del sistema de notas
 Preguntas o ideas: hello@instink.app. Cada mensaje lo lee una persona.
 ```
 
-**Novità di questa versione** — 210/4000
+**Novità di questa versione** — 238/4000
 
 ```
-• Instink ahora te muestra cómo poner la hoja en tu pantalla de inicio: un toque en el widget y ya estás escribiendo.
-• Las notas a mano que envías llevan una pequeña marca de Instink.
+• Edita tus notas: abre una nota, toca el lápiz y sigue escribiendo.
+• Goma y Deshacer: borra una palabra con un toque o deshaz el último trazo.
+• Corrige el texto escrito y quita fotos o grabaciones de una nota.
 • Correcciones y mejoras.
 ```
 
@@ -427,11 +430,12 @@ Kein Notizbuch mit Ordnern und Seiten. Es ist der Stift für das Notizsystem, da
 Fragen oder Ideen: hello@instink.app – jede Nachricht liest ein Mensch.
 ```
 
-**Novità di questa versione** — 235/4000
+**Novità di questa versione** — 298/4000
 
 ```
-• Instink zeigt dir jetzt, wie du das Blatt auf den Home-Bildschirm legst: ein Tippen aufs Widget, und du schreibst.
-• Handschriftliche Notizen, die du sendest, tragen ein kleines Instink-Zeichen.
+• Notizen bearbeiten: Notiz öffnen, auf den Stift tippen und weiterschreiben.
+• Radierer und Widerrufen: ein Wort mit einem Tippen entfernen oder den letzten Strich zurücknehmen.
+• Getippten Text korrigieren und Fotos oder Aufnahmen aus einer Notiz entfernen.
 • Fehlerbehebungen und Verbesserungen.
 ```
 
@@ -515,11 +519,12 @@ Ce n’est pas un cahier avec des dossiers et des pages. C’est le stylo du sys
 Questions ou idées : hello@instink.app. Chaque message est lu par une personne.
 ```
 
-**Novità di questa versione** — 232/4000
+**Novità di questa versione** — 274/4000
 
 ```
-• Instink vous montre maintenant comment mettre la feuille sur l’écran d’accueil : un toucher sur le widget et vous écrivez.
-• Les notes manuscrites que vous envoyez portent une petite marque Instink.
+• Modifiez vos notes : ouvrez une note, touchez le crayon et continuez d’écrire.
+• Gomme et Annuler : effacez un mot d’un toucher, ou annulez le dernier trait.
+• Corrigez le texte saisi et retirez des photos ou des enregistrements d’une note.
 • Corrections et améliorations.
 ```
 
@@ -603,11 +608,12 @@ Não é um caderno com pastas e páginas. É a caneta do sistema de notas que vo
 Dúvidas ou ideias: hello@instink.app. Cada mensagem é lida por uma pessoa.
 ```
 
-**Novità di questa versione** — 203/4000
+**Novità di questa versione** — 247/4000
 
 ```
-• O Instink agora mostra como colocar a folha na Tela de Início: um toque no widget e você já está escrevendo.
-• As notas à mão que você envia levam uma pequena marca do Instink.
+• Edite suas notas: abra uma nota, toque no lápis e continue escrevendo.
+• Borracha e Desfazer: apague uma palavra com um toque ou desfaça o último traço.
+• Corrija o texto digitado e remova fotos ou gravações de uma nota.
 • Correções e melhorias.
 ```
 
@@ -691,11 +697,12 @@ Instinkではないもの
 ご質問・アイデア：hello@instink.app（すべてのメッセージを人が読んでいます）
 ```
 
-**Novità di questa versione** — 92/4000
+**Novità di questa versione** — 117/4000
 
 ```
-• ホーム画面に用紙を置く方法をご案内します。ウィジェットをタップすれば、すぐに書けます。
-• 送信する手書きメモに、小さなInstinkのマークが入ります。
+• メモを編集：メモを開いて鉛筆をタップすれば、続きを書けます。
+• 消しゴムと取り消し：ひと触れで言葉を消したり、最後の線を取り消したりできます。
+• 入力した文字を直し、写真や録音をメモから削除できます。
 • 不具合の修正と改善。
 ```
 

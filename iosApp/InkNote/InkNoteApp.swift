@@ -1,3 +1,4 @@
+import InkNoteKit
 import SwiftUI
 import UIKit
 
@@ -42,9 +43,10 @@ final class Router: ObservableObject {
     @Published private(set) var isCapturing = false
     private weak var capture: UIViewController?
 
-    func openCapture() {
+    /// Apre il foglio: nuovo, o con una nota dell'archivio riaperta per modificarla (D79).
+    func openCapture(editing note: Note? = nil) {
         guard capture == nil, let top = Self.topController() else { return }
-        let controller = CaptureViewController(requestedAt: Date())
+        let controller = CaptureViewController(requestedAt: Date(), editing: note)
         controller.onDone = { [weak self] in self?.closeCapture() }
         controller.modalPresentationStyle = .fullScreen
         // Senza animazione: ogni animazione di apertura è tempo prima di poter scrivere (D19).

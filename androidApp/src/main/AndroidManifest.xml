@@ -88,6 +88,19 @@
             android:name=".NoteActivity"
             android:exported="false" />
 
+        <!--
+            Il foglio di una nota riaperta (D79). Non esportato, niente showWhenLocked e
+            niente directBootAware: si modifica solo da dentro l'app, a telefono sbloccato
+            (invariante 11). Stessi cambi di configurazione del foglio: ruotare il telefono
+            non deve spezzare la modifica.
+        -->
+        <activity
+            android:name=".EditNoteActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"
+            android:exported="false"
+            android:theme="@style/Theme.InkNote.Capture"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Lo smistamento a carte (D52, D64): dall'archivio, mai dal foglio. -->
         <activity
             android:name=".TriageActivity"

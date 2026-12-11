@@ -36,6 +36,10 @@
     <string name="entry_add_widget">Adicionar o widget</string>
     <string name="entry_add_tile">Adicionar o bloco</string>
     <string name="entry_later">Agora não</string>
+    <string name="edit">Editar</string>
+    <string name="eraser">Borracha</string>
+    <string name="undo">Desfazer</string>
+    <string name="photo_delete_confirm">Remover esta foto da nota?</string>
     <string name="archive_empty_title">Nada aqui ainda</string>
     <string name="archive_empty_body">Toque em Escrever ou adicione o widget à tela inicial: uma ideia leva um segundo.</string>
     <string name="sort_button">Organizar %d</string>

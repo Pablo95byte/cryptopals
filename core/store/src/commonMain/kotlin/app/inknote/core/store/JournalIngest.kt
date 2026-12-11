@@ -1,6 +1,7 @@
 package app.inknote.core.store
 
 import app.inknote.core.capture.InkJournal
+import app.inknote.core.model.Note
 import app.inknote.core.model.mergeNotes
 
 /**
@@ -31,7 +32,7 @@ class JournalIngest(private val store: NoteStore) {
             // La fusione, non la sostituzione: in archivio possono esserci tratti che
             // il giornale non ha mai visto, e viceversa. L'unione per id non perde
             // niente da nessuna delle due parti (decisione D8).
-            val toSave = if (existing == null) recovered else mergeNotes(existing, recovered)
+            val toSave = if (existing == null) recovered else mergedWithNewRevision(existing, recovered)
             store.save(toSave)
         }
 
@@ -44,6 +45,25 @@ class JournalIngest(private val store: NoteStore) {
             hadTornTail = recovery.hadTornTail,
         )
     }
+}
+
+/**
+ * La fusione, con la revisione che sale se il giornale ha portato qualcosa di nuovo.
+ *
+ * La revisione che il giornale ricostruisce conta i pezzi che ha visto, non quelli che
+ * la nota aveva già: tre tratti aggiunti a una nota di cinquanta valgono 4, e il massimo
+ * del merge restava 51. La nota cambiava senza che la revisione salisse, quindi la
+ * scrittura non veniva riletta (D62) e un invio vecchio risultava ancora valido (D31).
+ * Succedeva già a una nota scritta a cavallo di due assorbimenti; con le note riaperte
+ * (D79) è il caso normale.
+ */
+internal fun mergedWithNewRevision(existing: Note, recovered: Note): Note {
+    val merged = mergeNotes(existing, recovered)
+    val changed = merged.strokes.toSet() != existing.strokes.toSet() ||
+        merged.textClips.toSet() != existing.textClips.toSet() ||
+        merged.photoClips.toSet() != existing.photoClips.toSet() ||
+        merged.voiceClips.toSet() != existing.voiceClips.toSet()
+    return if (changed) merged.copy(revision = maxOf(merged.revision, existing.revision + 1)) else merged
 }
 
 /**

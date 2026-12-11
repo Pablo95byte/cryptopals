@@ -182,6 +182,11 @@ T = {
     "android:resurface_hide": ["Ocultar por hoy", "Für heute ausblenden", "Masquer pour aujourd’hui", "Ocultar por hoje", "今日は非表示"],
     "android:sort_button": ["Ordenar %d", "%d sortieren", "Trier %d", "Organizar %d", "整理 %d"],
     "android:resurface_days": ["Hace %d días", "Vor %d Tagen", "Il y a %d jours", "Há %d dias", "%d日前"],
+    # Modificare una nota (D79).
+    "Edit": ["Editar", "Bearbeiten", "Modifier", "Editar", "編集"],
+    "Eraser": ["Goma", "Radierer", "Gomme", "Borracha", "消しゴム"],
+    "Undo": ["Deshacer", "Widerrufen", "Annuler", "Desfazer", "取り消す"],
+    "android:photo_delete_confirm": ["¿Quitar esta foto de la nota?", "Dieses Foto aus der Notiz entfernen?", "Retirer cette photo de la note ?", "Remover esta foto da nota?", "この写真をメモから削除しますか？"],
     # Il bigliettino "metti il foglio sulla home" (D76).
     "Put the sheet on your Home Screen": ["Pon la hoja en tu pantalla de inicio", "Leg das Blatt auf deinen Home-Bildschirm", "Mettez la feuille sur votre écran d’accueil", "Coloque a folha na sua Tela de Início", "ホーム画面に用紙を置きましょう"],
     "One tap and you're writing. Touch and hold the Home Screen, tap Edit, then Add Widget, and search for Instink.": [
@@ -219,7 +224,7 @@ PLURALS = {
 
 # Dalle stringhe iOS a quelle Android con lo stesso testo inglese.
 ANDROID_FROM_SHARED = {
-    "awaits_sorting": "To sort", "entry_later": "Not now",
+    "awaits_sorting": "To sort", "entry_later": "Not now", "edit": "Edit", "eraser": "Eraser", "undo": "Undo",
     "capture_label": "Write", "ok": "OK", "tile_label": "Write a note", "keyboard": "Type",
     "camera": "Photo", "archive_title": "Notes", "search_hint": "Search", "search_empty": "Nothing found.",
     "photo_note": "Photo", "share": "Send to…", "delete": "Delete", "delete_confirm": "Delete this note?",
