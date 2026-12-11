@@ -10,6 +10,26 @@ solo cosa è cambiato nel codice.
 
 ## [Non rilasciato]
 
+### Aggiunto — modificare le note (D79)
+
+- Nella nota aperta, su iPhone e Android, la matita "Modifica" riapre la nota sul foglio: si
+  continua a scrivere, si corregge il testo digitato, si tolgono foto e registrazioni.
+- Sul foglio di una nota riaperta: la **gomma**, che toglie un tratto intero toccandolo, e
+  **"Annulla"**, che disfa l'ultimo tratto o l'ultima cancellazione.
+- Il giornale di scrittura passa alla versione 4, per le cancellazioni; le build precedenti
+  continuano a leggere tutto il resto.
+
+### Corretto — la revisione di una nota che cresce (D79)
+
+- Una nota a cui si aggiungeva inchiostro in un secondo momento non saliva di revisione: la
+  scrittura nuova non veniva riletta per la ricerca. Ora sale ogni volta che il giornale porta
+  qualcosa di nuovo.
+
+### Cambiato — la scheda dello store annuncia il widget (D77)
+
+- Il testo promozionale, in sette lingue, comincia dal widget; le "Novità" sono quelle della
+  1.0.1 (bigliettino del widget, segno sull'immagine).
+
 ### Corretto — la build iOS (D76)
 
 - Il bigliettino del widget usava un'API di WidgetKit che esiste solo da iOS 18: la build

@@ -80,7 +80,7 @@ const I = {
   share: (c, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 11v9h14v-9"/></svg>`,
   trash: (c, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/></svg>`,
   tray: (c, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9M8.5 8.5L12 12l3.5-3.5M4 13l2-5M20 13l-2-5M4 13v6h16v-6h-5l-1 2h-4l-1-2z"/></svg>`,
-  pencil: (c) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.2-4.5L16 4.7l3.3 3.3L8.5 18.8zM14 6.7l3.3 3.3"/></svg>`,
+  pencil: (c, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.2-4.5L16 4.7l3.3 3.3L8.5 18.8zM14 6.7l3.3 3.3"/></svg>`,
   search: (c) => `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>`,
   clear: `<svg width="17" height="17" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#8E8E93"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#E9E6DF" stroke-width="2" stroke-linecap="round"/></svg>`,
   back: (c) => `<svg width="13" height="21" viewBox="0 0 13 21"><path d="M10.5 2L2.5 10.5l8 8.5" fill="none" stroke="${c}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -166,7 +166,7 @@ function share(L, w, h, ipad) {
   return `<div class="screen" style="width:${w}px;height:${h}px;background:var(--desk)">` +
     statusBar('#1F2430', ipad) +
     `<div style="position:absolute;top:${ipad ? 38 : 60}px;left:${ipad ? 22 : 12}px;right:${ipad ? 26 : 20}px;height:44px;display:flex;align-items:center;justify-content:space-between;color:var(--blue);font:400 17px var(--ui)">` +
-      `<span style="display:flex;align-items:center;gap:6px">${I.back('#007AFF')}${L.ui.notes}</span>${I.trash('#FF3B30')}</div>` +
+      `<span style="display:flex;align-items:center;gap:6px">${I.back('#007AFF')}${L.ui.notes}</span><span style="display:flex;align-items:center;gap:22px">${I.pencil('#007AFF', 22)}${I.trash('#FF3B30')}</span></div>` +
     `<div style="position:absolute;left:${left + 4}px;top:${ipad ? 100 : 118}px;font:600 13px var(--ui);color:#8A8A8E">${L.lock_date} · 9:12</div>` +
     `<div class="card" style="position:absolute;left:${left}px;width:${col}px;top:${ipad ? 130 : 144}px;height:${ipad ? 360 : 250}px;align-items:center;justify-content:center">` +
       hand(L.s3, ipad ? 64 : 46, 'transform:rotate(-1.5deg)') + `</div>` +

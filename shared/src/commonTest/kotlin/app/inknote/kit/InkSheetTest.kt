@@ -246,4 +246,41 @@ class InkArchiveRecognitionTest {
         assertEquals(listOf("chiamare Anna"), archive.voiceItems(note).map { it.transcript })
         assertTrue(archive.toTranscribe(10).isEmpty())
     }
+
+    /** Un foglio con due tratti e un testo, chiuso: la nota com'è dopo il recupero. */
+    private fun savedNote(): app.inknote.core.model.Note {
+        val sink = InMemoryInkJournalSink()
+        var now = 1_000L
+        val sheet = InkSheet(390f, 844f, sink, Clock { now })
+        repeat(2) { stroke ->
+            now += 1_000L
+            sheet.begin(pencil = false, timestampMs = 0L)
+            repeat(8) { sheet.add(x = 20f + it * 6f, y = 40f + stroke * 200f + it * 2f, force = -1f, timestampMs = it * 12L) }
+            sheet.end()
+        }
+        sheet.commitText("pane")
+        return InkJournal(sink).recover().notes.single()
+    }
+
+    @Test
+    fun `una nota riaperta torna sul foglio con i suoi tratti, la sua misura e il suo testo`() {
+        val reopened = InkSheet(savedNote(), InMemoryInkJournalSink(), Clock { 50_000L })
+
+        assertTrue(reopened.isEditing)
+        assertFalse(InkSheet(390f, 844f, InMemoryInkJournalSink(), Clock { 0L }).isEditing)
+        assertEquals(2, reopened.committedShapes.size)
+        assertEquals(390f, reopened.canvasWidth)
+        assertEquals("pane", reopened.currentText)
+    }
+
+    @Test
+    fun `la gomma toglie il contorno, e annulla lo rimette`() {
+        val reopened = InkSheet(savedNote(), InMemoryInkJournalSink(), Clock { 50_000L })
+
+        assertTrue(reopened.eraseAt(x = 32f, y = 44f, radius = 10f))
+        assertEquals(1, reopened.committedShapes.size)
+        assertTrue(reopened.undo())
+        assertEquals(2, reopened.committedShapes.size)
+        assertFalse(reopened.canUndo)
+    }
 }

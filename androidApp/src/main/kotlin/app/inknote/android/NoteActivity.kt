@@ -30,6 +30,9 @@ class NoteActivity : Activity() {
     private lateinit var column: LinearLayout
     private lateinit var sendButton: View
 
+    /** `true` mentre la nota è riaperta sul foglio: al ritorno va riletta (D79). */
+    private var editing = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         ProcessState.anyActivityCreated = true
         super.onCreate(savedInstanceState)
@@ -67,6 +70,19 @@ class NoteActivity : Activity() {
 
         setContentView(root)
 
+        if (intent.getStringExtra(EXTRA_NOTE_ID) == null) return finish()
+        load()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!editing) return
+        editing = false
+        // Ciò che si è scritto sul foglio è nel giornale: prima in archivio, poi qui (D22).
+        Archive.ingest(this) { load() }
+    }
+
+    private fun load() {
         val id = NoteId(intent.getStringExtra(EXTRA_NOTE_ID) ?: return finish())
         Archive.run(this, { it.note(id) }) { loaded ->
             if (loaded == null || loaded.isDeleted) finish() else show(loaded)
@@ -82,6 +98,11 @@ class NoteActivity : Activity() {
             this,
             Ui.iconButton(this, R.drawable.ic_back, getString(R.string.back), primary) { finish() },
             Ui.spacer(this),
+            // Modificare è riaprire la nota sul foglio di sempre (D79).
+            Ui.iconButton(this, R.drawable.ic_edit, getString(R.string.edit), primary) {
+                editing = true
+                EditNoteActivity.open(this, note)
+            },
             Ui.iconButton(this, R.drawable.ic_delete, getString(R.string.delete), primary) { confirmDelete(note) },
         ), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             // Le icone allineate al bordo del foglio, non al bordo del loro bersaglio.

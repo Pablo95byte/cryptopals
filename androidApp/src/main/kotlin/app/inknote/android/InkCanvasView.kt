@@ -60,6 +60,12 @@ class InkCanvasView(context: Context) : View(context) {
     /** Scatta a ogni tratto chiuso, dopo che è stato consegnato al giornale. */
     var onStrokeCommitted: (() -> Unit)? = null
 
+    /** L'inchiostro è cambiato: un tratto chiuso, cancellato o rimesso (D79). */
+    var onInkChanged: (() -> Unit)? = null
+
+    /** La gomma (D79): mentre è accesa il dito cancella i tratti che tocca, interi. */
+    var erasing = false
+
     private var session: CaptureSession? = null
 
     private val committed = ArrayList<PaintedStroke>()
@@ -99,11 +105,64 @@ class InkCanvasView(context: Context) : View(context) {
     /** Unità logiche per pixel: i tratti sono salvati in dp, non in pixel (D10). */
     private val scale: Float get() = resources.displayMetrics.density
 
+    /**
+     * Quanto rimpicciolire il foglio per vederlo intero (D74, D79). Una nota riaperta può
+     * essere nata su uno schermo più grande di questo — un tablet, il telefono girato —, e
+     * allora si mostra tutta, più piccola, invece di finire fuori. I tocchi nuovi si
+     * riportano alla stessa scala. Su un foglio nuovo vale 1.
+     */
+    private var fit = 1f
+
     fun attach(session: CaptureSession) {
         this.session = session
+        updateFit()
+        reload()
+    }
+
+    /** Ridisegna tutto l'inchiostro dalla sessione: all'apertura, dopo la gomma, dopo "annulla". */
+    fun reload() {
+        val session = session ?: return
         committed.clear()
-        for (stroke in session.note().strokes) committed += paint(stroke)
+        for (stroke in session.visibleStrokes) committed += paint(stroke)
         invalidate()
+    }
+
+    /** Disfa l'ultimo gesto (D79). */
+    fun undo() {
+        val session = session ?: return
+        if (session.isDrawing) commit(session)
+        if (!session.undo()) return
+        reload()
+        onInkChanged?.invoke()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        updateFit()
+    }
+
+    private fun updateFit() {
+        val canvas = session?.canvas ?: return
+        if (width == 0 || height == 0) return
+        fit = minOf(1f, width / (canvas.width * scale), height / (canvas.height * scale))
+    }
+
+    private fun eraseAt(session: CaptureSession, x: Float, y: Float): Boolean =
+        // Il raggio è in unità del foglio: come un polpastrello, così si centra il tratto
+        // senza dover mirare.
+        session.eraseAt(x / (scale * fit), y / (scale * fit), ERASER_RADIUS).isNotEmpty()
+
+    private fun erase(session: CaptureSession, event: MotionEvent) {
+        val index = event.findPointerIndex(activePointerId).takeIf { it >= 0 } ?: return
+        var changed = false
+        for (position in 0 until event.historySize) {
+            if (eraseAt(session, event.getHistoricalX(index, position), event.getHistoricalY(index, position))) changed = true
+        }
+        if (eraseAt(session, event.getX(index), event.getY(index))) changed = true
+        if (!changed) return
+        performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        reload()
+        onInkChanged?.invoke()
     }
 
     /** Chiude il tratto in corso, se ce n'è uno. Da chiamare quando l'app perde il fuoco. */
@@ -118,6 +177,8 @@ class InkCanvasView(context: Context) : View(context) {
         // solo, perché inquadra l'inchiostro e non il foglio.
         canvas.drawColor(if (night) InkPalette.NIGHT_PAPER else InkPalette.PAPER)
 
+        val save = canvas.save()
+        if (fit < 1f) canvas.scale(fit, fit)
         for (painted in committed) canvas.drawPath(painted.path, painted.paint)
 
         if (liveSamples.isNotEmpty() && !reportedInkDrawn) {
@@ -138,6 +199,7 @@ class InkCanvasView(context: Context) : View(context) {
             }
             canvas.drawPath(StrokeGeometry.outline(live, RenderQuality.SCREEN).toPath(scale), livePaint)
         }
+        canvas.restoreToCount(save)
 
         if (!reportedFirstFrame) {
             reportedFirstFrame = true
@@ -149,6 +211,18 @@ class InkCanvasView(context: Context) : View(context) {
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val session = session ?: return false
+
+        if (erasing) {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    activePointerId = event.getPointerId(0)
+                    erase(session, event)
+                }
+                MotionEvent.ACTION_MOVE -> erase(session, event)
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> activePointerId = MotionEvent.INVALID_POINTER_ID
+            }
+            return true
+        }
 
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
@@ -231,8 +305,8 @@ class InkCanvasView(context: Context) : View(context) {
             InkPoint.NO_PRESSURE
         }
         val sample = InkPoint(
-            x = x / scale,
-            y = y / scale,
+            x = x / (scale * fit),
+            y = y / (scale * fit),
             pressure = effectivePressure,
             tMs = (eventTime - liveStartedAtEventTime).toInt(),
         )
@@ -260,7 +334,10 @@ class InkCanvasView(context: Context) : View(context) {
         liveSamples.clear()
         if (stroke != null) committed += paint(stroke)
         invalidate()
-        if (stroke != null) onStrokeCommitted?.invoke()
+        if (stroke != null) {
+            onStrokeCommitted?.invoke()
+            onInkChanged?.invoke()
+        }
     }
 
     private fun paint(stroke: Stroke) = PaintedStroke(
@@ -272,5 +349,6 @@ class InkCanvasView(context: Context) : View(context) {
 
     private companion object {
         val LIVE_STROKE_ID = StrokeId("in-corso")
+        const val ERASER_RADIUS = 14f
     }
 }

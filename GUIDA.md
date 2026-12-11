@@ -2,9 +2,8 @@
 
 Questo file dice cosa tocca a te, in ordine. Tutto il resto lo faccio io.
 
-Se leggi solo una cosa: **§0decies**, il piano delle prossime due settimane fino all'App
-Store. Il primo passo è sempre lo stesso: **mettere in rete il sito** (§0quater), perché
-TestFlight esterno e Play Console chiedono l'indirizzo della privacy.
+Se leggi solo una cosa: **§0terdecies**, la 1.1 con la modifica delle note, che è ciò che i
+clienti chiedono.
 
 ---
 
@@ -216,6 +215,39 @@ TestFlight: *Start new build* → workflow **iOS — TestFlight**, oppure un tag
 **Il primo giro iOS dura di più** (una ventina di minuti): scarica il compilatore di
 Kotlin/Native. Dal secondo è in cache.
 
+## 0terdecies. La 1.1: modificare le note (D79)
+
+**1. Compilare.** Unisci la PR in `master`. Il push fa partire `ios-check` su Codemagic: se si
+ferma, incollami gli errori come l'ultima volta. Su Android: apri il progetto in Android
+Studio e installa sul telefono (`./gradlew :androidApp:installDebug`).
+
+**2. Provare, sui due telefoni** (dieci minuti):
+
+1. Apri una nota vecchia con dell'inchiostro → tocca la **matita** → il foglio si apre con la
+   nota dentro, e in basso ci sono **gomma** e **annulla** (sul foglio del widget no).
+2. Scrivi due parole → **Fatto** → la nota aperta le mostra.
+3. Riapri → accendi la gomma → tocca una parola: sparisce → **Annulla**: torna.
+4. Correggi il testo digitato; togli una foto (tocca la miniatura).
+5. Cerca una parola che hai **aggiunto a mano**: dopo qualche secondo la ricerca la trova
+   (vuol dire che la scrittura è stata riletta).
+6. Una nota già **smistata** resta senza goccia dopo la modifica.
+7. Su Android, a telefono bloccato, dal riquadro rapido: il foglio è sempre bianco, e nessuna
+   nota vecchia si apre da lì.
+8. Apri una nota scritta sul telefono **in verticale** e modificala col telefono in
+   orizzontale: la nota si vede intera, rimpicciolita.
+
+**3. Mandare.** "iOS — TestFlight" da `master`, poi in App Store Connect una versione nuova,
+**1.1**:
+- **Novità di questa versione**: già scritte in sette lingue in `lancio/STORE.md`. Se la
+  1.0.1 col bigliettino del widget non è mai uscita, aggiungi in testa la riga del widget.
+- **Screenshot**: sostituisci solo il **terzo** (`iphone-3.png` e `ipad-3.png` di ogni
+  lingua): la nota aperta ora ha la matita.
+- Su Android, una build nuova sul canale interno (`android-internal` su Codemagic).
+
+**4. Rispondere a chi l'ha chiesto.** Le recensioni che chiedono la modifica si possono
+rispondere da App Store Connect: "Da Instink 1.1 si modificano: apri la nota e tocca la
+matita." Una risposta così spesso fa alzare il voto, ed è gratis.
+
 ## 0decies. Dalla build su TestFlight all'App Store, in due settimane (D69)
 
 **Settimana 1 — farla provare a persone vere.**
@@ -269,27 +301,54 @@ l'archivio). Se qualcosa non torna, dimmelo: si corregge e si rigenerano tutte i
 **Rigenerarle** (lo faccio io; qui solo per memoria): `python3 tools/shots/build.py`, poi
 `npm install` una volta in `tools/shots/`, poi `node tools/shots/render.mjs`.
 
-## 0duodecies. Il video di anteprima (D76)
+## 0duodecies. Il video di anteprima e il widget (D76, D77)
 
-Apple vuole che il video sia **una registrazione vera dello schermo** (non posso disegnarlo
-come gli screenshot). Lo giri tu, io faccio il resto.
+### Dove va il video
 
-**Prima:** metti il widget sulla Home, in una pagina pulita (sfondo semplice, poche icone);
-attiva "Non disturbare"; lingua del telefono in inglese; batteria carica.
+In App Store Connect, nella **stessa area degli screenshot** ("Anteprime e screenshot
+dell'app"), per ogni lingua: fino a **3 video** per formato di schermo, **prima** degli
+screenshot. Nei risultati di ricerca il primo video **parte da solo, senza audio**, al posto
+del primo screenshot: è il posto più visto di tutta la scheda.
 
-**Si registra** dal Centro di Controllo → Registrazione schermo. Tre prese, ognuna di pochi
-secondi, rifatte finché vengono pulite:
+**Quando:** screenshot e video si cambiano solo su una versione **modificabile**. La 1.0 è
+in revisione, quindi il video entra con la **1.0.1**, insieme al bigliettino del widget. Non
+ritirare la 1.0 dalla revisione per aggiungerlo: si perde il posto in coda.
+
+**Le misure** le sistemo io: 15–30 secondi, verticale, 886×1920 per iPhone 6,9" (vale anche
+per gli schermi più piccoli), .mp4 o .mov. Un video solo in inglese va bene per tutte le
+lingue: il testo sopra lo traduco io, lingua per lingua.
+
+### Come lo giri
+
+Apple vuole **una registrazione vera dello schermo**. Prima: widget sulla Home in una pagina
+pulita, "Non disturbare" acceso, telefono in inglese, batteria carica, ora sul telefono
+qualunque (non si vede, la barra la copro).
+
+Centro di Controllo → **Registrazione schermo**. Tre prese separate, ognuna rifatta finché
+viene pulita:
 
 1. **La Home** → il dito tocca il widget → il foglio si apre → scrivi a mano, grande,
-   *call mum re: Sunday* → **Fatto** → torni alla Home. Tutto di fila, senza pause.
-2. **L'archivio** → tieni premuta la nota → **Manda a…** → tocca Note o Notion.
-3. (facoltativa) **Il telefono bloccato** → "Ehi Siri, aggiungi una nota a Instink" →
-   detti una frase → "Salvata".
+   *call mum re: Sunday* → **Done** → torni alla Home. Tutto di fila, senza pause.
+2. **L'archivio** → tieni premuta la nota → **Send to…** → tocca Notes o Notion.
+3. (facoltativa) **Telefono bloccato** → "Hey Siri, add a note to Instink" → detti una frase.
 
-**Mandami i file** così come escono dall'iPhone. Io li monto in 15–30 secondi, aggiungo il
-cronometro in un angolo e la riga finale *Instink. Write on instinct.*, e li porto alla
-misura dell'App Store (886×1920 per iPhone 6,9"). Il video si carica accanto agli screenshot,
-e nei risultati di ricerca parte da solo al posto del primo.
+**Come me li mandi:** mettili in una cartella di **Google Drive** e dimmi il nome della
+cartella: li scarico io da qui. Io li taglio, aggiungo il cronometro e la riga finale
+*Instink. Write on instinct.*, e ti restituisco i file pronti da caricare.
+
+### Far sapere che il widget esiste
+
+Tre posti, dal più veloce:
+
+1. **Testo promozionale, adesso.** È il campo sopra la descrizione e si cambia **quando
+   vuoi, senza nuova revisione**. Ora comincia dal widget in tutte e sette le lingue
+   (`lancio/STORE.md`, "Testo promozionale"): copialo in ogni lingua e salva.
+2. **Nell'app, con la 1.0.1.** Il bigliettino "Metti il foglio sulla Home" compare in cima
+   all'archivio finché il widget non c'è (D76). Non è nella build in revisione: arriva con la
+   prossima. Quando la 1.0 è approvata, lancia "iOS — TestFlight" da `master` e manda la
+   nuova build come 1.0.1, con le "Novità" già scritte in `lancio/STORE.md`.
+3. **Nel video**, che comincia proprio dal dito sul widget; e nel secondo screenshot, che lo
+   mostra già.
 
 ## 0quater. Il sito su Cloudflare, passo per passo (D61)
 

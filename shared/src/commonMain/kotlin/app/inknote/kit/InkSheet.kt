@@ -9,11 +9,14 @@ import app.inknote.core.geometry.StrokeGeometry
 import app.inknote.core.model.CanvasSize
 import app.inknote.core.model.Clock
 import app.inknote.core.model.InkPoint
+import app.inknote.core.model.Note
 import app.inknote.core.model.NoteId
+import app.inknote.core.model.PhotoClipId
 import app.inknote.core.model.Pen
 import app.inknote.core.model.PenKind
 import app.inknote.core.model.Stroke
 import app.inknote.core.model.StrokeId
+import app.inknote.core.model.VoiceClipId
 
 /**
  * Il foglio visto da Swift (D48).
@@ -29,24 +32,63 @@ import app.inknote.core.model.StrokeId
  * Tutto va chiamato dallo stesso thread, quello dell'interfaccia. Il giornale scrive su
  * disco da sé, su un thread suo (D35): è compito del sink che si passa.
  */
-class InkSheet(
-    canvasWidth: Float,
-    canvasHeight: Float,
-    journalSink: InkJournalSink,
-    private val clock: Clock,
+class InkSheet private constructor(
+    private val session: CaptureSession,
+    /** `true` se il foglio è una nota riaperta (D79): allora ci sono gomma e "annulla". */
+    val isEditing: Boolean,
 ) {
-    private val session = CaptureSession(
-        canvas = CanvasSize(canvasWidth, canvasHeight),
-        journal = InkJournal(journalSink),
-        clock = clock,
+    constructor(
+        canvasWidth: Float,
+        canvasHeight: Float,
+        journalSink: InkJournalSink,
+        clock: Clock,
+    ) : this(
+        CaptureSession(
+            canvas = CanvasSize(canvasWidth, canvasHeight),
+            journal = InkJournal(journalSink),
+            clock = clock,
+        ),
+        isEditing = false,
     )
 
-    private val shapes = ArrayList<InkShape>()
+    /**
+     * Riapre una nota dell'archivio sul foglio (D79). La nota arriva dall'archivio, letta
+     * fuori dal foglio: il foglio continua a non vedere il database (D20). Da Swift è un
+     * costruttore, che si chiama senza passare dagli oggetti compagni di Kotlin.
+     */
+    constructor(note: Note, journalSink: InkJournalSink, clock: Clock) : this(
+        CaptureSession.resume(note, InkJournal(journalSink), clock),
+        isEditing = true,
+    )
+
+    /** I contorni dei tratti visibili, per id, nell'ordine in cui disegnarli. */
+    private val shapes = LinkedHashMap<StrokeId, InkShape>().apply {
+        for (stroke in session.visibleStrokes) put(stroke.id, InkShape.of(stroke))
+    }
     private val live = ArrayList<InkPoint>()
     private var livePen: Pen = FINGER_PEN
     private var liveStartMs = 0L
 
     val noteId: String get() = session.noteId.value
+
+    /**
+     * La misura del foglio su cui la nota è nata (D10): una nota riaperta su uno schermo
+     * più piccolo si mostra rimpicciolita, come quando il telefono si chiude (D74).
+     */
+    val canvasWidth: Float get() = session.canvas.width
+    val canvasHeight: Float get() = session.canvas.height
+
+    /** Il testo digitato che il foglio mostra all'apertura: quello della nota riaperta. */
+    val currentText: String? get() = session.currentText
+
+    /** Le foto della nota riaperta, per mostrarle e poterle togliere (D79). */
+    val photos: List<SheetPhoto> get() = session.visiblePhotoClips.map { SheetPhoto(it.id.value, it.path) }
+
+    /** Le registrazioni della nota riaperta (D79). */
+    val voices: List<SheetVoice> get() = session.visibleVoiceClips.map { SheetVoice(it.id.value, it.durationMs) }
+
+    /** `true` se "annulla" ha qualcosa da disfare. */
+    val canUndo: Boolean get() = session.canUndo
 
     /** `true` se il foglio non ha niente: né tratti, né testo, né foto. */
     val isEmpty: Boolean get() = session.isEmpty
@@ -55,7 +97,7 @@ class InkSheet(
     val journalFailures: Int get() = session.journalFailures
 
     /** I tratti chiusi, pronti da riempire, nell'ordine in cui disegnarli. */
-    val committedShapes: List<InkShape> get() = shapes
+    val committedShapes: List<InkShape> get() = shapes.values.toList()
 
     /**
      * Comincia un tratto.
@@ -97,9 +139,34 @@ class InkSheet(
     fun end(): Boolean {
         live.clear()
         val stroke = session.endStroke() ?: return false
-        shapes += InkShape.of(stroke)
+        shapes[stroke.id] = InkShape.of(stroke)
         return true
     }
+
+    /**
+     * La gomma (D79): toglie i tratti che passano vicino al punto, interi.
+     *
+     * @return `true` se ha cancellato qualcosa: allora [committedShapes] ne ha di meno.
+     */
+    fun eraseAt(x: Float, y: Float, radius: Float): Boolean {
+        val erased = session.eraseAt(x, y, radius)
+        for (id in erased) shapes.remove(id)
+        return erased.isNotEmpty()
+    }
+
+    /** Disfa l'ultimo gesto: un tratto scritto o una cancellazione (D79). */
+    fun undo(): Boolean {
+        if (!session.undo()) return false
+        shapes.clear()
+        for (stroke in session.visibleStrokes) shapes[stroke.id] = InkShape.of(stroke)
+        return true
+    }
+
+    /** Toglie una foto della nota (D79). */
+    fun removePhoto(id: String): Boolean = session.removePhoto(PhotoClipId(id))
+
+    /** Toglie una registrazione della nota (D79). */
+    fun removeVoice(id: String): Boolean = session.removeVoice(VoiceClipId(id))
 
     /** Il tratto in corso da disegnare adesso, o `null` se non ce n'è uno. */
     fun liveShape(): InkShape? {
@@ -139,6 +206,12 @@ class InkSheet(
         fun newId(): String = NoteId.random().value
     }
 }
+
+/** Una foto sul foglio di una nota riaperta: l'id per toglierla, il percorso per mostrarla. */
+data class SheetPhoto(val id: String, val path: String)
+
+/** Una registrazione sul foglio di una nota riaperta. */
+data class SheetVoice(val id: String, val durationMs: Int)
 
 /**
  * Un contorno da riempire: un poligono chiuso, già levigato e con le punte.

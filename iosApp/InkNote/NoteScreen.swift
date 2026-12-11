@@ -10,6 +10,7 @@ struct NoteScreen: View {
     let onChange: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var router: Router
     @State private var note: Note?
     @State private var photos: [UIImage] = []
     @State private var voices: [VoiceItem] = []
@@ -95,6 +96,12 @@ struct NoteScreen: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            // Modificare è riaprire la nota sul foglio di sempre (D79).
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { if let note { router.openCapture(editing: note) } } label: { Image(systemName: "pencil") }
+                    .accessibilityLabel("Edit")
+                    .disabled(note == nil)
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button(role: .destructive) { confirmDelete = true } label: { Image(systemName: "trash") }
                     .accessibilityLabel("Delete")
@@ -116,6 +123,14 @@ struct NoteScreen: View {
         }
         .onAppear(perform: load)
         .onDisappear { player.stop() }
+        // Tornando dal foglio, ciò che si è scritto è nel giornale: prima in archivio, poi qui.
+        .onChange(of: router.isCapturing) { _, capturing in
+            guard !capturing else { return }
+            ArchiveBackend.shared.run({ archive in archive.ingest(journalSink: FileJournalSink.shared) }, then: { _ in
+                load()
+                onChange()
+            })
+        }
     }
 
     /// Una registrazione: il tasto per riascoltarla, la durata, e ciò che è stato capito.

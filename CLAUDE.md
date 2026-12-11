@@ -2566,6 +2566,161 @@ committente sull'iPhone, seguendo la sceneggiatura di `STORIA.md` §6; il cronom
 riga finale si aggiungono dopo, come didascalie. Il primo piano del video è il dito che
 tocca il widget: è lì che si fa sapere che il widget esiste, prima ancora di installare.
 
+### D77 — Il widget si annuncia nella scheda prima che nell'app, e la 1.0.1 porta bigliettino e video
+**Data:** 2026-09-25 · **Stato:** attiva · **Precisa D75 e D76**
+
+La 1.0 è in revisione **senza** il bigliettino del widget: la build che lo conteneva non
+compilava (D76), e quella mandata ad Apple è precedente. Il committente chiede come far
+sapere del widget adesso.
+
+- **Il testo promozionale comincia dal widget**, in sette lingue. È l'unico campo della
+  scheda che si cambia senza una nuova revisione, quindi è la leva immediata. Prima parlava
+  di Siri e della ricerca come "novità", che su una prima versione non ha senso.
+- **Le "Novità di questa versione" sono quelle della 1.0.1**: bigliettino del widget e
+  segno sull'immagine. Sulla 1.0 Apple non le mostra.
+- **La 1.0 non si ritira dalla revisione** per aggiungere bigliettino o video: si perderebbe
+  il posto in coda, e il 23 ottobre (D74, D75) vale più di qualche giorno di bigliettino.
+  Screenshot e video si cambiano solo su una versione modificabile: entrano con la 1.0.1,
+  subito dopo l'approvazione.
+- **Il video arriva da Google Drive**: il committente carica le registrazioni grezze, io le
+  scarico e le monto. Il montaggio aggiunge solo didascalie e cronometro; le immagini sono
+  quelle registrate (linea guida 2.3.4).
+
+### D78 — La strada: giorni, mesi, anni, con un solo metro — guadagnare dopo, senza bruciare la fedeltà
+**Data:** 2026-09-25 · **Stato:** proposta, **da confermare col committente** · **Mette in
+ordine D68, D74, D75 e D77**
+
+Il committente: *"che strada vogliamo intraprendere nei prossimi giorni, mesi, anni?
+Ricordati sempre qual è l'obiettivo finale."* L'obiettivo è che Instink **renda in futuro**
+(D67, D68). Ogni tappa qui sotto si passa **con un numero, non con una data**: una tappa di
+guadagno aperta prima della fedeltà la brucia, e senza fedeltà non c'è niente da vendere.
+
+**1. I prossimi giorni, fino al 23 ottobre: esserci, e bene.**
+
+- 1.0 approvata; testo promozionale col widget (D77); **candidatura alla vetrina entro il 2
+  ottobre** (D75).
+- 1.0.1 subito dopo: bigliettino del widget, segno sull'immagine, video (D76, D77).
+- Prova del Duo nel simulatore (D74).
+- **Il test chiuso del Play Store parte adesso**: 12 persone per 14 giorni sono un obbligo di
+  Google, e i giorni corrono da soli (D48). Primo giro di `android-internal` su Codemagic.
+- Dominio `instink.app` e sito in rete (D61), se non è già fatto.
+
+**2. I primi tre mesi: capire se la gente torna.**
+
+- **Si guarda una cosa sola: la fedeltà** — in App Store Connect, *Analisi app → Fidelizzazione*,
+  che Apple misura senza nessun SDK nell'app (D12). Soglie di D75: 20% a 7 giorni, 10% a 30.
+- **Android nello store** appena finito il test chiuso.
+- Si lavora **sull'abbandono, non sulle funzioni** (D75): cosa succede fra il primo giorno e il
+  settimo. Le recensioni e i commenti di TestFlight sono la sola fonte, e vanno letti tutti.
+- Le traduzioni rilette da un madrelingua; `DateHints` nelle altre lingue (D69).
+- Test A/B della scheda (*Product Page Optimization*, D71) appena c'è traffico.
+- **In silenzio, il primo pezzo di Pro:** `core:billing` e l'invio automatico a Notion e a una
+  cartella (D31). Scritto, non acceso.
+
+**3. Da tre a dodici mesi: Pro si accende, e c'è una ragione per rinnovare.**
+
+- **Pro si accende quando le soglie di D75 tengono e il voto è 4,5 con 50 valutazioni** (D68):
+  invio automatico, punte e colori, ricerca illimitata per chi arriva dopo, niente firma.
+  Mensile, annuale con 14 giorni di prova, a vita; sconto ai fondatori (D68).
+- **Prima di vendere:** accordo delle app a pagamento in App Store Connect, programma per le
+  piccole imprese (commissione 15% invece di 30%), e la forma fiscale giusta — da decidere
+  con un commercialista, non qui.
+- **La ragione dell'abbonamento: iPhone, iPad e Mac insieme.** Con CloudKit la
+  sincronizzazione passa dall'iCloud dell'utente, non da un server nostro: resta vera la
+  promessa di D12, e il costo per noi è quasi zero. È ciò che trasforma un acquisto in un
+  rinnovo (D60).
+- Poi: "Condividi verso Instink" (App Group, D65), riconoscimento e voce su Android (D65),
+  l'Apple Watch per la voce.
+
+**4. Gli anni dopo: diventare il livello di cattura, ovunque.**
+
+- **Sincronizzazione fra iPhone e Android**: richiede un servizio nostro, quindi è il primo
+  vero costo ricorrente — e l'abbonamento che lo paga (D4). Solo quando i numeri lo chiedono.
+- Integrazioni con i sistemi dove le idee lavorano (Notion, Obsidian, Todoist, Drive), sempre
+  in una direzione sola (invariante 18).
+- **I mercati si aprono coi dati per paese** (D69): coreano, cinese tradizionale, olandese.
+- **Cosa resta fuori anche fra tre anni** (D51, D69): cartelle, collaborazione, intelligenza
+  artificiale nel cloud. Ci farebbero diventare un archivio come gli altri.
+
+**Il realismo, di nuovo** (D68): l'app ad abbonamento mediana incassa poche centinaia di euro
+al mese. Arrivare a 50.000 € l'anno vuol dire circa 70.000 download l'anno col 3% che paga.
+Quei download li portano la vetrina di Apple, la ricerca nello store, il passaparola e l'iPad,
+non le funzioni. Per questo i primi mesi si spendono sulla fedeltà e sulla scheda.
+
+### D79 — Le note si modificano riaprendole sul foglio, con la gomma e "annulla"
+**Data:** 2026-12-11 · **Stato:** attiva, **scelta dal committente** (approccio B fra tre) ·
+**da compilare su iOS e provare sui telefoni** · **Precisa D8, D21, D34 e l'invariante 11**
+
+L'app è nello store, e i primi clienti chiedono tutti la stessa cosa: **poter modificare le
+note vecchie**. Tre approcci proposti: (A) riaprire la nota sul foglio e aggiungere; (B) come
+A, più la gomma e "annulla"; (C) correggere il testo letto dalla scrittura. Il committente ha
+scelto **B**. C resta per dopo, solo se lo chiedono: "modificare" vuol dire l'inchiostro, non
+l'indice.
+
+**Come funziona.** Nella nota aperta c'è una matita, "Modifica". Apre il foglio di sempre
+con dentro la nota: si continua a scrivere, si corregge il testo digitato, si tolgono foto e
+registrazioni (su iOS; su Android le registrazioni non ci sono, D65). Sul foglio di una nota
+riaperta, e **solo lì**, compaiono due strumenti in più: la **gomma** e **"annulla"**. Il
+foglio nuovo del widget resta nudo (D21): chi vuole solo scrivere non vede niente in più.
+
+**Il modello non cambia, ed è la prova che reggeva** (D8):
+
+- `CaptureSession.resume(note, …)` apre una sessione con l'id, il foglio e la nascita della
+  nota. Ciò che aggiunge va nel giornale come per un foglio nuovo, e l'assorbimento lo fonde
+  con la copia in archivio: è lo stesso percorso di sempre (D22). La nota arriva da chi
+  chiama: il core della cattura continua a non vedere l'archivio (invariante 14).
+- **La gomma toglie tratti interi**, non pezzi. Tagliare un tratto vorrebbe dire modificarlo
+  (invariante 1). Un tratto cancellato riceve il tombstone, che arriva anche agli altri
+  dispositivi quando ci sarà la sincronizzazione. Col dito su lettere grandi (D42) la gomma
+  a tratto è anche la più comoda: si tocca la parola, sparisce.
+- **"Annulla" disfa l'ultimo gesto della sessione**: un tratto scritto si cancella; una
+  cancellazione si disfa **rimettendo i tratti come tratti nuovi**, con un id nuovo e gli
+  stessi campioni. Un tombstone non si toglie (invariante 15), e non serve toglierlo.
+- **Il testo digitato** di una nota con più pezzi (uno digitato, uno dettato a Siri) si
+  mostra unito; correggendolo, tutti i pezzi ricevono il tombstone e ne entra uno solo.
+
+**Il giornale passa alla versione 4**: un record nuovo porta il tratto intero col suo
+tombstone, così chi recupera il giornale non ha bisogno dell'archivio per sapere di che tratto
+si parla. Tratti, testi e foto restano alla versione 2, le registrazioni alla 3: una build
+precedente legge tutto ciò che capisce e si ferma davanti a una cancellazione senza
+consumarla (D63).
+
+**Trovato scrivendolo: la revisione non saliva.** Il giornale ricostruisce la revisione
+contando i pezzi che vede, non quelli che la nota aveva già: tre tratti aggiunti a una nota di
+cinquanta valevano 4, e il massimo del merge restava 51. La nota cambiava senza che la
+revisione salisse: la scrittura **non veniva riletta** (D62), e un invio vecchio risultava
+ancora valido (D31). Succedeva già, di rado, a una nota scritta a cavallo di due assorbimenti.
+Ora l'assorbimento fa salire la revisione **quando il giornale porta qualcosa di nuovo**, e
+solo allora: riassorbire lo stesso giornale non la cambia. Quattro test di regressione.
+
+**Privacy: si modifica solo da dentro l'app** (invariante 11).
+
+- Su Android il foglio è esportato, compare sopra il blocco ed è cieco. Se accettasse l'id di
+  una nota, qualunque app — o il riquadro rapido a telefono bloccato — potrebbe chiedergli di
+  mostrarla. La modifica è quindi un'Activity a parte, `EditNoteActivity`: **non esportata,
+  niente `showWhenLocked`**, ci si arriva solo dalla nota aperta. Riusa tutto il foglio
+  (ne è una sottoclasse) e la nota le arriva in memoria dalla nota aperta, che l'ha già letta:
+  niente database su quel percorso e niente limite di dimensione di un `Intent`.
+- Su iPhone l'app si apre solo sbloccata, e il foglio continua a chiudersi quando esce dallo
+  schermo (D34).
+
+**Una nota smistata resta smistata** dopo una modifica: `sortedAt` non si tocca, e la goccia
+vermiglia non ricompare come un compito che nessuno ha chiesto (D51, D72).
+
+**Il foglio di una nota riaperta su uno schermo più piccolo** di quello su cui è nata si
+mostra rimpicciolito, e i tocchi si riportano alla stessa scala: su iOS c'era già (D74), su
+Android ora anche.
+
+**Gratis.** Modificare è cattura, e "ciò che hai resta tuo" (D68): Pro resta per le cose
+nuove.
+
+**Screenshot.** La nota aperta ha una matita in più: il terzo screenshot è rigenerato in sette
+lingue (regola di D73). Va caricato con la 1.1.
+
+**Lasciato fuori, di proposito:** la gomma "a pixel"; il doppio tocco dell'Apple Pencil per
+passare alla gomma (si aggiunge se chi usa la matita lo chiede); "annulla" sul foglio nuovo
+(cambierebbe D21: se ne parla coi dati).
+
 ---
 
 ## 5. Struttura del repository
@@ -2653,7 +2808,8 @@ bug locale: invalida il sync, o la compatibilità delle note già salvate.
 11. **Fuori dall'app non si legge nessuna nota.** Né sulla schermata di blocco (D17)
     né nel widget della home (D30): il widget è un foglio bianco. Dalla home si
     aggiunge, non si rilegge. Vale anche per il foglio stesso: quando esce dallo
-    schermo si chiude, e non compare fra le app recenti (D34).
+    schermo si chiude, e non compare fra le app recenti (D34). Una nota si riapre per
+    modificarla solo da dentro l'app: mai dal foglio esportato né sopra il blocco (D79).
 12. **I tetti dell'attrito bloccano il rilascio**, non sono obiettivi: 100 ms a caldo e
     400 a freddo dal gesto al foglio pronto, 50 ms dal dito all'inchiostro. Il tempo
     della mano non entra in nessuno dei due. (D19, D32, D36)
@@ -2731,7 +2887,7 @@ subito, i widget funzionano (D59). Riconoscimento della scrittura, voce e Siri (
 **non sono ancora compilati**: li compila il prossimo `ios-check`. Smistamento e riemersione
 su Android (D64) compilano contro Android 15. Riconoscimento, voce e Siri **compilano**
 (`ios-check` verde dopo D63) e sono su TestFlight. L'app parla **sette lingue** (D69).
-320 test.
+**È nello store** (dicembre 2026). 341 test.
 
 ---
 
@@ -2833,8 +2989,12 @@ su Android (D64) compilano contro Android 15. Riconoscimento, voce e Siri **comp
 
 - **Il piano del rendimento** (D75): da confermare. Candidatura alla vetrina entro il
   2 ottobre.
-- **Il video di anteprima** (D76): da registrare sull'iPhone con la sceneggiatura di
-  `STORIA.md` §6 (GUIDA §0duodecies); cronometro e titolo li aggiungo io.
+- **Il video di anteprima** (D76, D77): da registrare sull'iPhone (GUIDA §0duodecies) e
+  caricare su Google Drive; montaggio mio, esce con la 1.0.1.
+- **La strada** (D78): giorni, mesi e anni, con le soglie per passare da una tappa
+  all'altra. Da confermare.
+- **La 1.0.1** (D77): bigliettino del widget, segno sull'immagine e video, subito dopo
+  l'approvazione della 1.0.
 - **Gli screenshot** (D70, D71, D73): pronti in `lancio/screenshots/`, da confrontare una
   volta con l'app sul telefono prima di caricarli.
 - **L'iPhone Duo** (D74): provare nel simulatore di Xcode la nota che passa dallo schermo
@@ -2847,7 +3007,10 @@ su Android (D64) compilano contro Android 15. Riconoscimento, voce e Siri **comp
   renda il livello gratuito inutile e quindi l'app non recensita.
 - **Prezzo effettivo del Pro**, per mercato: D68 (1,99 € al mese, 14,99 € l'anno con 14
   giorni di prova, 34,99 € a vita), da rivedere coi dati quando Pro si accende.
-- **Gesto della gomma** con dito e con pennino, che sono casi diversi.
+- ~~Gesto della gomma~~ — un pulsante sul foglio di una nota riaperta, a tratto intero (D79).
+  Il doppio tocco dell'Apple Pencil si aggiunge se chi usa la matita lo chiede.
+- **La 1.1** (D79): modificare le note. Da compilare su `ios-check`, provare sui due telefoni
+  e mandare con le Novità già scritte e il terzo screenshot nuovo (GUIDA §0terdecies).
 - **Scrivere in corsivo col dito è difficile** (primo telefono vero). Da capire se è
   latenza, spessore, righe troppo fitte o la natura del dito. Se è la dimensione, la
   risposta classica è una fascia di scrittura ingrandita (si scrive grande, la riga si

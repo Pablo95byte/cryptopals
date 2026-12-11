@@ -60,7 +60,13 @@ class InkJournal(private val sink: InkJournalSink) {
 
     private fun rebuild(noteId: NoteId, records: List<JournalRecord>): Note {
         val first = records.first()
-        val strokes = orderStrokes(records.mapNotNull { it.stroke })
+        // Un tratto cancellato con la gomma arriva due volte, scritto e poi col tombstone
+        // (D79): una copia per id, e il tombstone vince, col più vecchio come riferimento.
+        val strokes = orderStrokes(
+            records.mapNotNull { it.stroke }
+                .groupBy { it.id }
+                .map { (_, copies) -> copies.filter { it.isDeleted }.minByOrNull { it.deletedAt!! } ?: copies.first() },
+        )
         // Un testo corretto arriva due volte, la versione vecchia col tombstone e poi di
         // nuovo: si tiene una copia per id, e il tombstone vince (D8, D38).
         val texts = records.mapNotNull { (it.item as? JournalItem.Text)?.clip }

@@ -70,7 +70,8 @@ internal object JournalCodec {
     /**
      * La versione più alta che questo codice sa leggere. La 1 portava solo tratti; la 2
      * aggiunge un byte di tipo davanti al contenuto (D38); la 3 aggiunge le registrazioni
-     * (D63). Si continuano a leggere tutte le precedenti.
+     * (D63); la 4 aggiunge il tombstone di un tratto, cioè la gomma (D79). Si continuano a
+     * leggere tutte le precedenti.
      *
      * Ogni record si scrive con la versione **più bassa che lo sa esprimere**: tratti,
      * testi e foto restano alla 2, solo le registrazioni vanno alla 3. Così un'app più
@@ -79,15 +80,17 @@ internal object JournalCodec {
      * Un tipo nuovo dentro la versione 2, invece, per lei sarebbe spazzatura: lo
      * salterebbe, e lo svuotamento lo cancellerebbe.
      */
-    const val VERSION: Int = 3
+    const val VERSION: Int = 4
 
     private const val VERSION_VOICE = 3
+    private const val VERSION_ERASE = 4
     private const val VERSION_BASE = 2
 
     private const val KIND_INK = 1
     private const val KIND_TEXT = 2
     private const val KIND_PHOTO = 3
     private const val KIND_VOICE = 4
+    private const val KIND_INK_ERASED = 5
     private const val HEADER_BYTES = 9 // versione (1) + lunghezza (4) + checksum (4)
 
     fun encode(record: JournalRecord): ByteArray {
@@ -98,8 +101,17 @@ internal object JournalCodec {
         payload.putFloat(record.canvas.height)
         when (val item = record.item) {
             is JournalItem.Ink -> {
-                payload.putByte(KIND_INK)
-                payload.putStroke(item.stroke)
+                val erasedAt = item.stroke.deletedAt
+                if (erasedAt == null) {
+                    payload.putByte(KIND_INK)
+                    payload.putStroke(item.stroke)
+                } else {
+                    // Il tratto intero e il suo tombstone: chi recupera il giornale non deve
+                    // aver bisogno dell'archivio per sapere di che tratto si parla.
+                    payload.putByte(KIND_INK_ERASED)
+                    payload.putStroke(item.stroke)
+                    payload.putLong(erasedAt)
+                }
             }
             is JournalItem.Text -> {
                 payload.putByte(KIND_TEXT)
@@ -129,11 +141,18 @@ internal object JournalCodec {
         val body = payload.toByteArray()
 
         val out = ByteWriter()
-        out.putByte(if (record.item is JournalItem.Voice) VERSION_VOICE else VERSION_BASE)
+        out.putByte(versionFor(record.item))
         out.putInt(body.size)
         out.putInt(checksum(body))
         out.putRaw(body)
         return out.toByteArray()
+    }
+
+    /** La versione più bassa che sa esprimere il record (vedi [VERSION]). */
+    private fun versionFor(item: JournalItem): Int = when {
+        item is JournalItem.Voice -> VERSION_VOICE
+        item is JournalItem.Ink && item.stroke.isDeleted -> VERSION_ERASE
+        else -> VERSION_BASE
     }
 
     /**
@@ -214,6 +233,11 @@ internal object JournalCodec {
         val kind = if (version == 1) KIND_INK else reader.byte()
         val item = when (kind) {
             KIND_INK -> JournalItem.Ink(reader.stroke())
+            KIND_INK_ERASED -> {
+                require(version >= VERSION_ERASE) { "tombstone di un tratto in un record di versione $version" }
+                val stroke = reader.stroke()
+                JournalItem.Ink(stroke.copy(deletedAt = reader.long()))
+            }
             KIND_TEXT -> JournalItem.Text(
                 TextClip(
                     id = TextClipId(reader.string()),

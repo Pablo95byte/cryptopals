@@ -36,6 +36,10 @@
     <string name="entry_add_widget">Ajouter le widget</string>
     <string name="entry_add_tile">Ajouter la vignette</string>
     <string name="entry_later">Plus tard</string>
+    <string name="edit">Modifier</string>
+    <string name="eraser">Gomme</string>
+    <string name="undo">Annuler</string>
+    <string name="photo_delete_confirm">Retirer cette photo de la note ?</string>
     <string name="archive_empty_title">Rien pour l’instant</string>
     <string name="archive_empty_body">Touchez Écrire, ou ajoutez le widget à l’écran d’accueil : une idée prend une seconde.</string>
     <string name="sort_button">Trier %d</string>

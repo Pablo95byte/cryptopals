@@ -175,4 +175,65 @@ class JournalIngestTest {
         assertEquals(2, result.notesIngested)
         assertEquals(2L, store.liveNoteCount())
     }
+
+    @Test
+    fun `una nota riaperta e scritta di nuovo sale di revisione e torna da rileggere`() {
+        val first = session()
+        repeat(5) { first.write(); now += 100 }
+        ingest.ingest(journal)
+        val before = assertNotNull(store.note(first.noteId))
+        assertTrue(store.setRecognizedText(before.id, "spesa", forRevision = before.revision))
+        assertFalse(assertNotNull(store.note(before.id)).needsRecognition)
+
+        // D79: tre tratti in più valgono una revisione ricostruita di 4, sotto le 6 salvate.
+        val reopened = CaptureSession.resume(assertNotNull(store.note(before.id)), journal, clock)
+        repeat(3) { now += 100; reopened.write() }
+        ingest.ingest(journal)
+
+        val after = assertNotNull(store.note(before.id))
+        assertEquals(8, after.visibleStrokes.size)
+        assertTrue(after.revision > before.revision, "una nota modificata deve risultare nuova")
+        assertTrue(after.needsRecognition, "la scrittura cambiata va riletta (D62)")
+    }
+
+    @Test
+    fun `la gomma arriva in archivio come tombstone`() {
+        val first = session()
+        first.write()
+        ingest.ingest(journal)
+
+        val reopened = CaptureSession.resume(assertNotNull(store.note(first.noteId)), journal, clock)
+        now += 100
+        assertEquals(1, reopened.eraseAt(x = 10f, y = 12f, radius = 8f).size)
+        ingest.ingest(journal)
+
+        val stored = assertNotNull(store.note(first.noteId))
+        assertTrue(stored.visibleStrokes.isEmpty())
+        assertEquals(1, stored.strokes.size, "il tratto resta, cancellato (D8)")
+    }
+
+    @Test
+    fun `riassorbire lo stesso giornale non fa salire la revisione`() {
+        val first = session()
+        first.write()
+        ingest.ingest(journal, clearOnSuccess = false)
+        val once = assertNotNull(store.note(first.noteId)).revision
+
+        ingest.ingest(journal, clearOnSuccess = false)
+
+        assertEquals(once, assertNotNull(store.note(first.noteId)).revision)
+    }
+
+    @Test
+    fun `una nota scritta a cavallo di due assorbimenti sale di revisione`() {
+        val sheet = session()
+        repeat(4) { sheet.write(); now += 100 }
+        ingest.ingest(journal)
+        val before = assertNotNull(store.note(sheet.noteId)).revision
+
+        sheet.write()
+        ingest.ingest(journal)
+
+        assertTrue(assertNotNull(store.note(sheet.noteId)).revision > before)
+    }
 }
