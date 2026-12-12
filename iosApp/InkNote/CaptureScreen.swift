@@ -191,11 +191,13 @@ final class CaptureViewController: UIViewController, UITextViewDelegate,
         }
         for photo in sheet.photos {
             let id = photo.id
-            DispatchQueue.global(qos: .userInitiated).async {
-                let image = PhotoFiles.load(photo.path)
+            let path = photo.path
+            // Ogni chiusura dichiara come tiene il foglio: il compilatore nuovo rifiuta una
+            // cattura forte implicita attraverso una chiusura annidata.
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                guard let image = PhotoFiles.load(path) else { return }
                 DispatchQueue.main.async { [weak self] in
-                    guard let self, let image else { return }
-                    self.addThumbnail(image, removable: { sheet.removePhoto(id: id) })
+                    self?.addThumbnail(image, removable: { sheet.removePhoto(id: id) })
                 }
             }
         }

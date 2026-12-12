@@ -151,9 +151,16 @@ workflows:
       - name: Archivio firmato
         script: |
           # La fase di build del progetto chiama Gradle, che compila il core in InkNoteKit.
-          xcode-project build-ipa \
-            --project iosApp/InkNote.xcodeproj \
-            --scheme InkNote
+          if ! xcode-project build-ipa \
+              --project iosApp/InkNote.xcodeproj \
+              --scheme InkNote; then
+            # xcpretty a volte non riconosce l'errore e lo nasconde nei "...": qui si
+            # stampano le righe d'errore del registro completo, pronte da copiare (D56).
+            echo "================ ERRORI: copia da qui ================"
+            grep -hE ": error:|^error:|^e: " /tmp/xcodebuild_logs/*.log | sort -u | head -80
+            echo "======================================================="
+            exit 1
+          fi
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
