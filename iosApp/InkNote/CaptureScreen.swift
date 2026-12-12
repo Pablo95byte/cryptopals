@@ -14,8 +14,9 @@ final class CaptureViewController: UIViewController, UITextViewDelegate,
     var onDone: () -> Void = {}
 
     private let requestedAt: Date
-    /// La nota riaperta dall'archivio (D79), o `nil` per un foglio nuovo.
-    private let editing: Note?
+    /// La nota riaperta dall'archivio (D79), o `nil` per un foglio nuovo. Non si chiama
+    /// `editing`: è il nome di una proprietà di `UIViewController`.
+    private let reopenedNote: Note?
     private var eraserButton: UIButton?
     private var undoButton: UIButton?
     private var canvas: InkCanvasView?
@@ -39,7 +40,7 @@ final class CaptureViewController: UIViewController, UITextViewDelegate,
 
     init(requestedAt: Date, editing: Note? = nil) {
         self.requestedAt = requestedAt
-        self.editing = editing
+        self.reopenedNote = editing
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -67,8 +68,8 @@ final class CaptureViewController: UIViewController, UITextViewDelegate,
         // Il foglio è grande quanto lo schermo, in punti: unità logiche come i dp (D10). Una
         // nota riaperta tiene il foglio su cui è nata (D79).
         let sheet: InkSheet
-        if let editing {
-            sheet = InkSheet(note: editing, journalSink: FileJournalSink.shared, clock: IosPlatform.shared.wallClock)
+        if let reopenedNote {
+            sheet = InkSheet(note: reopenedNote, journalSink: FileJournalSink.shared, clock: IosPlatform.shared.wallClock)
         } else {
             sheet = InkSheet(
                 canvasWidth: Float(view.bounds.width),
