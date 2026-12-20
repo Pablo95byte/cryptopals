@@ -14,7 +14,11 @@ options:
   developmentLanguage: en
 settings:
   base:
-    MARKETING_VERSION: "0.1"
+    # La versione che si vede nello store. Va alzata a ogni versione nuova da mandare in
+    # revisione: App Store Connect chiude il "treno" di una versione appena è approvata, e
+    # rifiuta altre build con lo stesso numero (errori 90062 e 90186). La 0.1 è uscita; la
+    # modifica delle note è la 1.1 (D79).
+    MARKETING_VERSION: "1.1"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.10"
     # La propria squadra di sviluppo: Xcode → Signing & Capabilities, oppure qui.

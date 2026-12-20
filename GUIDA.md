@@ -237,7 +237,7 @@ Studio e installa sul telefono (`./gradlew :androidApp:installDebug`).
    orizzontale: la nota si vede intera, rimpicciolita.
 
 **3. Mandare.** "iOS — TestFlight" da `master`, poi in App Store Connect una versione nuova,
-**1.1**:
+**1.1** (il numero nella build è già 1.1: deve coincidere con quello della versione che crei):
 - **Novità di questa versione**: già scritte in sette lingue in `lancio/STORE.md`. Se la
   1.0.1 col bigliettino del widget non è mai uscita, aggiungi in testa la riga del widget.
 - **Screenshot**: sostituisci solo il **terzo** (`iphone-3.png` e `ipad-3.png` di ogni

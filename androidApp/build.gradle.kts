@@ -54,7 +54,8 @@ android {
         // Il numero della build lo dà il CI (D53): il Play Store rifiuta due caricamenti
         // con lo stesso numero, e contarli a mano è il modo di sbagliare il giorno del rilascio.
         versionCode = System.getenv("BUILD_NUMBER")?.toIntOrNull() ?: 1
-        versionName = "0.1"
+        // Allineata a iOS: la stessa app, la stessa versione nei due store (D79).
+        versionName = "1.1"
     }
 
     signingConfigs {
