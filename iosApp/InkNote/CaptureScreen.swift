@@ -103,19 +103,26 @@ final class CaptureViewController: UIViewController, UITextViewDelegate,
         let keyboard = toolButton("keyboard", label: String(localized: "Type")) { [weak self] in self?.showTextCard() }
         let camera = toolButton("camera", label: String(localized: "Photo")) { [weak self] in self?.takePhoto() }
         let microphone = toolButton("mic", label: String(localized: "Record")) { [weak self] in self?.toggleRecording() }
-        var toolViews = [keyboard, camera, microphone]
+        let tools = UIStackView(arrangedSubviews: [keyboard, camera, microphone])
+        tools.spacing = 4
+        tools.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(tools)
+
         // Gomma e "annulla" solo su una nota riaperta: il foglio nuovo resta nudo (D21, D79).
+        // Stanno in una riga loro, sopra gli altri strumenti: sulla stessa riga, accanto a
+        // "Fatto", su un iPhone non ci stavano e finivano sotto il pulsante.
+        var editTools: UIStackView?
         if sheet.isEditing {
             let eraser = toolButton("eraser", label: String(localized: "Eraser")) { [weak self] in self?.toggleEraser() }
             let undo = toolButton("arrow.uturn.backward", label: String(localized: "Undo")) { [weak self] in self?.canvas?.undo() }
             eraserButton = eraser
             undoButton = undo
-            toolViews += [eraser, undo]
+            let row = UIStackView(arrangedSubviews: [eraser, undo])
+            row.spacing = 4
+            row.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(row)
+            editTools = row
         }
-        let tools = UIStackView(arrangedSubviews: toolViews)
-        tools.spacing = 4
-        tools.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(tools)
 
         photoStrip.spacing = 8
         photoStrip.translatesAutoresizingMaskIntoConstraints = false
@@ -135,9 +142,19 @@ final class CaptureViewController: UIViewController, UITextViewDelegate,
             done.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor, constant: -12),
             tools.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 8),
             tools.centerYAnchor.constraint(equalTo: done.centerYAnchor),
+            // Mai sotto "Fatto", su nessuno schermo.
+            tools.trailingAnchor.constraint(lessThanOrEqualTo: done.leadingAnchor, constant: -8),
             photoStrip.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16),
-            photoStrip.bottomAnchor.constraint(equalTo: done.topAnchor, constant: -14),
         ])
+        if let editTools {
+            NSLayoutConstraint.activate([
+                editTools.leadingAnchor.constraint(equalTo: tools.leadingAnchor),
+                editTools.bottomAnchor.constraint(equalTo: tools.topAnchor, constant: -4),
+                photoStrip.bottomAnchor.constraint(equalTo: editTools.topAnchor, constant: -10),
+            ])
+        } else {
+            photoStrip.bottomAnchor.constraint(equalTo: done.topAnchor, constant: -14).isActive = true
+        }
 
         #if DEBUG
         installMeter(canvas: canvas)

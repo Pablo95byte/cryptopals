@@ -2717,6 +2717,11 @@ nuove.
 **Screenshot.** La nota aperta ha una matita in più: il terzo screenshot è rigenerato in sette
 lingue (regola di D73). Va caricato con la 1.1.
 
+**Prima prova su iPhone** (TestFlight, 1.1): con cinque icone sulla stessa riga, "annulla"
+finiva sotto "Fatto". Gomma e "annulla" ora stanno in una riga loro, sopra tastiera,
+fotocamera e microfono; e nessuno strumento può più finire sotto "Fatto", su nessuno schermo.
+Su Android le icone sono quattro (niente microfono, D65) e stanno sulla riga.
+
 **Lasciato fuori, di proposito:** la gomma "a pixel"; il doppio tocco dell'Apple Pencil per
 passare alla gomma (si aggiunge se chi usa la matita lo chiede); "annulla" sul foglio nuovo
 (cambierebbe D21: se ne parla coi dati).
